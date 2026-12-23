@@ -9,8 +9,8 @@ Every step below names its number in the build order.
 Items under this heading run in parallel.
 
 - Step 1. The devtools workspace exists with compiling skeletons of `vib`, `rust-lsp-common` and `cvgen`. Alexandre has not tried the workspace yet.
-- Step G. Agents build the main program without private crates, the config generator and the table of port kinds in `forge-dev-codegen`.
-- Step G. The design of atomic writes and rollback is finished. A prototype was killed at every step and always ended in the state before or the state after.
+- Step G. The main program without private crates, the config generator and the table of port kinds are on GitHub in `forge-dev-codegen`.
+- Step G. Agents build the port kinds for files, programs, git and cron with atomic writes and rollback, the command cell, and the strict direction of ports.
 - Step 2 preparation is finished. 174 recorded cases hold the output of the Go version of vib.
 
 ## Next
@@ -21,11 +21,10 @@ Items under this heading run in parallel.
 - Step 4, vib sync. Build `backup`, `sync`, the signature check, the secret scan, Repository, Workspace, `list`, `describe` and the public Claude skill.
 - Step 5, vib setup. Build `install.sh` with a sha256 check and a terminal UI in ratatui. Reuse the plan, confirm and run flow of github-cleaner.
 - Step 6, language server base. `rust-lsp-common` waits for the generator design. Build `rust-lsp-common` after the approval of both designs. Build `vib-ls` and `vib.nvim` from the generators afterwards.
-- Step 7, CV tool. Build `cvgen-core`, `cvgen-app`, `cvgen-ls` and `cvgen.nvim`. The linter and the rendering can start in parallel with step 2. `cvgen-ls` waits for `rust-lsp-common`.
+- Step 7, CV tool. Build `cvgen-core`, `cvgen-app`, `cvgen-ls` and `cvgen.nvim`. The whole step waits for step G. `cvgen-ls` waits for `rust-lsp-common`.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
 - Step 9, forge. Add one MCP tool to forge that returns its schema. Build `forge-ls` and `forge.nvim`.
 - Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10.
-- Fix `forge-factory add` in the repository forge-factory. The fix belongs to no numbered step.
 - Add `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
 - Tests that apply to every vib step: a temporary home folder covers setup, apply, a local edit, a conflict, a profile change, a removed script and an unsigned commit.
 - Test for `vib.nvim`: Neovim refuses `:w` on a managed copy and accepts `:w!`.
@@ -60,7 +59,8 @@ Workspace, 2026-12-23:
 - The workspace is `~/workspaces/devtools`.
 - `devtools-factory`, `devtools-state` and `rust-lsp-common` are public repositories.
 - Each tool becomes one Rust crate with one folder per layer. A test stage compiles the crate four times with fewer layers each time, so a wrong import between layers is a compiler error. Neovim runs the same check on save.
-- Generator addresses run the local checkout of `forge-dev-codegen`. forge-factory stays pinned to a commit of its main branch until the next release.
+- Generator addresses run the local checkout of `forge-dev-codegen`. The workspace uses the released forge-factory v0.51.0.
+- Adapter ports go into controllers. Controller ports go into drivers. Every layer can use the types. A driver never sees an adapter port. Decided on 2026-12-24.
 - Every port kind is named as an action, such as `readClock` and `writeFile`.
 - vib refuses a mistake in a YAML file and explains the fix. Breaking changes of vib are welcome.
 - `vib sync` shows one list and asks one question.

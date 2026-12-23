@@ -36,6 +36,7 @@ Items under this heading run in parallel.
 
 - Approve the design of the generators and the design of the language server base. Both designs are approved together.
 - Review the local commits of `vib` and `devtools-factory` before the push.
+- Step G. Generator addresses run the local checkout of `forge-dev-codegen`. Confirm the pinned commit of forge-factory in `forge-factory.yaml`, because no released version keeps `go.mod` of `forge-dev-codegen` unchanged.
 - Decide how a Rust repository with several crates joins the factory. The decision is needed only if the proof for one crate fails. forge-factory lists the root folder of each Rust repository as a crate. The manifests of `vib-app` and `cvgen-app` therefore sit at the repository root and point at `app/src`.
 - Decide the version number of the first devtools release. One forge-ci release gives the same version to every released repository.
 - Approve the later GitHub repositories `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` when their step starts.

@@ -35,7 +35,10 @@ The pipeline runs `forge config validate` and `forge test-all` in four repositor
 ## Factory
 
 - `devtools-factory/workspace/` holds the source of `forge-factory.yaml`, `forge-ci.yaml`, `CLAUDE.md` and `FOLLOWUP.md`. The workspace root holds copies. Change both in the same edit. The stage `factory` of `devtools-factory` refuses a difference in the two YAML files.
-- `forge-factory sync` writes the root `Cargo.toml` and every `.envrc`. Never edit those files by hand.
+- `forge-factory sync` writes the root `Cargo.toml`, the root `go.work` and every `.envrc`. Never edit those files by hand.
+- `go.work` lists `forge-dev-codegen`. A generator address that starts with `forge://github.com/alexandremahdhaoui/forge-dev-codegen/` runs the code of the local checkout for that reason.
+- Run `forge-factory sync` with `.forge/bin/forge-factory`. The older version v0.50.10 deletes the requirements in `go.mod` of `forge-dev-codegen`.
+- `go.work` does not list `vib`. Set `GOWORK=off` for every go command in `vib` until the Rust version replaces the Go code.
 - `forge-factory sync` reads local checkouts only. `forge clone` needs the GitHub remotes.
 - Every Rust version sits under `dependencies.rust` in `forge-factory.yaml`. A crate writes `NAME.workspace = true`. Ask the user before you add a dependency.
 

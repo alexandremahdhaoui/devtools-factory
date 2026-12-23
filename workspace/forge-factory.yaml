@@ -47,7 +47,7 @@ toolchain:
       version: v0.50.10
     - name: forge-factory
       module: github.com/alexandremahdhaoui/forge-factory/cmd/forge-factory
-      version: v0.50.11-0.20261209232517-88a2ffad46c1
+      version: v0.51.0
     - name: forge-ci
       module: github.com/alexandremahdhaoui/forge-ci/cmd/forge-ci
       version: v0.50.10

@@ -7,7 +7,7 @@ devtools-factory owns the workspace files of the devtools workspace. The folder 
 | `vib` | Setup tool for shell and editor with its language server |
 | `rust-lsp-common` | Shared base for language servers over YAML files |
 | `cvgen` | CV generator with its language server |
-| `devtools-state` | Records of the pipeline |
+| `devtools-state` | Reserved for pipeline records. The local pipeline does not write here |
 | `forge-dev-codegen` | Source of the runner `no-comment-lint` |
 
 Create the workspace from nothing:

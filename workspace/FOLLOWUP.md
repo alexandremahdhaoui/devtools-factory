@@ -9,13 +9,15 @@ Every step below names its number in the build order.
 Items under this heading run in parallel.
 
 - Step 1. The devtools workspace exists with compiling skeletons of `vib`, `rust-lsp-common` and `cvgen`. Alexandre has not tried the workspace yet.
-- Step 1. `vib` on GitHub holds only the Go version. The commit with the Rust crates waits for the decision on the old release workflow.
+- Step 1. `vib` on GitHub holds only the Go version. The local main of `vib` holds the Rust crates and no longer holds the two old release workflows. The push waits for a review.
 - Step G. The design of the generators is being written.
+- Step G. A proof runs that tests can keep the layers of one Rust crate apart.
+- Step G. The design of atomic writes and rollback is being written.
 - Step 2 preparation is finished. 174 recorded cases hold the output of the Go version of vib.
 
 ## Next
 
-- Step G, generators. Step G comes after step 1 and before step 2. Build the generators for commands, parameters, side effects, end to end cases and the coverage linter. Build the generator `lsp-rust` in the same step. The generators are complete before vib core starts.
+- Step G, generators. Step G comes after step 1 and before step 2. Build the generators for commands, parameters, ports, changes, end to end cases and the coverage linter in `forge-dev-codegen`. Build the generator `lsp-rust` in the same step. The generators are complete before vib core starts.
 - Step 2, vib core. Step 2 starts after step G. Build types, namespaces, validation, resolvers, render, `check`, `get`, `grep` and the output formats yaml, json, name and table. Correct the six examples and test each example.
 - Step 3, vib files. Build ScriptSet, FileSet, DocSet, CronJob, the record, the guardrails, read-only copies, the provenance line, `diff` and `apply`. Write one test per guardrail in a temporary home folder.
 - Step 4, vib sync. Build `backup`, `sync`, the signature check, the secret scan, Repository, Workspace, `list`, `describe` and the public Claude skill.
@@ -24,7 +26,7 @@ Items under this heading run in parallel.
 - Step 7, CV tool. Build `cvgen-core`, `cvgen-app`, `cvgen-ls` and `cvgen.nvim`. The linter and the rendering can start in parallel with step 2. `cvgen-ls` waits for `rust-lsp-common`.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
 - Step 9, forge. Add one MCP tool to forge that returns its schema. Build `forge-ls` and `forge.nvim`.
-- Step 10, release v2.0.0 of vib through forge. The pipeline needs a release stage before step 10.
+- Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10.
 - Fix `forge-factory add` in the repository forge-factory. The fix belongs to no numbered step.
 - Add `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
 - Tests that apply to every vib step: a temporary home folder covers setup, apply, a local edit, a conflict, a profile change, a removed script and an unsigned commit.
@@ -33,8 +35,8 @@ Items under this heading run in parallel.
 ## Waiting on a human
 
 - Approve the design of the generators and the design of the language server base. Both designs are approved together.
-- Decide what happens to the old workflow `release.yaml` in vib before the next push to main. The workflow starts a release action on every push to main.
-- Decide how a Rust repository with several crates joins the factory. forge-factory lists the root folder of each Rust repository as a crate. The manifests of `vib-app` and `cvgen-app` therefore sit at the repository root and point at `app/src`.
+- Review the local commits of `vib` and `devtools-factory` before the push.
+- Decide how a Rust repository with several crates joins the factory. The decision is needed only if the proof for one crate fails. forge-factory lists the root folder of each Rust repository as a crate. The manifests of `vib-app` and `cvgen-app` therefore sit at the repository root and point at `app/src`.
 - Decide the version number of the first devtools release. One forge-ci release gives the same version to every released repository.
 - Approve the later GitHub repositories `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` when their step starts.
 - Confirm each step in real use before the next step that depends on it starts.
@@ -59,18 +61,30 @@ Rules for all phases, 2026-12-23:
 
 Workspace, 2026-12-23:
 
-- The workspace is `~/workspaces/devtools`. The crate shape follows github-cleaner.
+- The workspace is `~/workspaces/devtools`.
 - `devtools-factory`, `devtools-state`, `rust-lsp-common` and `cvgen` are public repositories.
-- `vib` carries the crates `vib-core`, `vib-app` and `vib-ls`. `cvgen` carries `cvgen-core`, `cvgen-app` and `cvgen-ls`.
+- Each tool becomes one Rust crate with one folder per layer if tests prove that the layers stay apart. `vib` and `cvgen` keep a core, an app and a language server crate until the proof is finished.
 - `cdw` enters a workspace or a repository and uses fzf as the picker. No script named `repos` gets built.
+
+Pipeline and tests, 2026-12-23:
+
+- The pipeline runs only on the local machine. The pipeline has one stage named `test`, keeps its records in `.forge-ci/state` and pushes nothing.
+- A release step joins the pipeline before v2.0.0 of vib.
+- The end to end cases run inside one bubblewrap sandbox around the whole stage. bubblewrap is a Linux program that hides the home folder and the network from a test.
+- Each end to end case has its own folder. The stage fails when bubblewrap is missing.
+- The Go release workflows `release.yaml` and `goreleaser.yaml` are deleted from vib.
 
 Specs and generators, decisions of Alexandre on 2026-12-23:
 
+- Generators, port kinds and spec formats live in `forge-dev-codegen`. A port kind is a type of outside access such as file, git, cron or program.
+- `rust-cli-common` gets no repository. The code is generated inside each repository.
+- The generator `hexagonal-rust` writes main for tools and servers.
+- The specs use the words port and change. The word effect is no longer used.
 - Every key in a YAML spec generates code. An informational key is forbidden, because text that generates nothing drifts away from the code.
 - A parameter is declared once in the spec. The flag, the environment variable and the config file entry of the parameter are generated.
 - No catch-all parameter for isolation or testing exists. Each outside dependency, such as the home folder, gets an ordinary parameter that users can use too.
-- Side effects are declared per command and their code is generated. Decisions, such as the comparison of two files, stay in Rust.
-- End to end cases are declared in YAML. A linter requires a case for every command, every parameter, every declared error and every declared effect.
+- A command declares its ports and fills a list of changes. Generated code shows the changes, asks for confirmation and performs the changes with atomic writes and rollback. Decisions, such as the comparison of two files, stay in handwritten Rust.
+- End to end cases are declared in YAML. A linter requires a case for every command, every parameter, every declared error and every declared change.
 - The generators are complete before vib core starts. `rust-lsp-common` waits for the generator design.
 - The allowed keys of a YAML file exist in one schema. The command line and the language server both use that schema.
 

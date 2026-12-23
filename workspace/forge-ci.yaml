@@ -20,12 +20,6 @@ managers:
     spec:
       statePath: .forge-ci/manager-local.json
 
-  - alias: github
-    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-manager-github
-    spec:
-      statePath: .forge-ci/manager-github.json
-      tokenEnv: FORGE_CI_GITHUB_TOKEN
-
 engines:
   - alias: here
     type: compute
@@ -37,51 +31,8 @@ engines:
     engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-state-git
     manager: local
     spec:
-      path: devtools-state
+      path: .forge-ci/state
       kinds: [dependency-lock]
-
-  - alias: actions
-    type: compute
-    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-compute-github
-    manager: github
-    spec:
-      repo: alexandremahdhaoui/devtools-factory
-      dir: devtools-factory
-      container:
-        file: .forge/toolchain-image
-      workspace:
-        bootstrapCommand: forge clone git@github.com:alexandremahdhaoui/devtools-factory.git .
-      secrets:
-        - name: FORGE_CI_GITHUB_TOKEN
-          fromEnv: FORGE_CI_GITHUB_TOKEN
-        - name: FORGE_CI_DISPATCH_TOKEN
-          fromEnv: FORGE_CI_DISPATCH_TOKEN
-      workflows:
-        - name: ci
-          kind: command
-          "on":
-            events: [member-pushed]
-            push:
-              branches: [main]
-              ignorePaths: ["*.md"]
-          reportFailure: true
-          job: apply
-          stepName: Apply the pipeline
-          secret: FORGE_CI_GITHUB_TOKEN
-          command: |
-            forge-ci apply --config forge-ci.yaml --root .
-
-  - alias: on-change
-    type: trigger
-    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-trigger-watch
-    manager: github
-    spec:
-      watch: [vib, rust-lsp-common, cvgen]
-      notify:
-        owner: alexandremahdhaoui
-        factory: devtools-factory
-        eventType: member-pushed
-        secret: FORGE_CI_DISPATCH_TOKEN
 
   - alias: all-pass
     type: promotion
@@ -89,7 +40,6 @@ engines:
     manager: local
 
 state: ci-state
-triggers: [on-change]
 
 targets:
   - alias: check-config

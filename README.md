@@ -1,0 +1,17 @@
+# devtools-factory
+
+devtools-factory owns the workspace files of the devtools workspace. The folder `workspace/` lists every member repository and every shared version once.
+
+| Repository | Content |
+|---|---|
+| `vib` | Setup tool for shell and editor with its language server |
+| `rust-lsp-common` | Shared base for language servers over YAML files |
+| `cvgen` | CV generator with its language server |
+| `devtools-state` | Records of the pipeline |
+| `forge-dev-codegen` | Source of the runner `no-comment-lint` |
+
+Create the workspace from nothing:
+
+```sh
+forge clone git@github.com:alexandremahdhaoui/devtools-factory.git ~/workspaces/devtools
+```

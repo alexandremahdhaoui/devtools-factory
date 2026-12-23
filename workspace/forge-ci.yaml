@@ -1,0 +1,119 @@
+name: devtools
+
+repos:
+  - name: vib
+    url: git@github.com:alexandremahdhaoui/vib.git
+    ref: main
+  - name: rust-lsp-common
+    url: git@github.com:alexandremahdhaoui/rust-lsp-common.git
+    ref: main
+  - name: cvgen
+    url: git@github.com:alexandremahdhaoui/cvgen.git
+    ref: main
+  - name: devtools-factory
+    url: git@github.com:alexandremahdhaoui/devtools-factory.git
+    ref: main
+
+managers:
+  - alias: local
+    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-manager-local
+    spec:
+      statePath: .forge-ci/manager-local.json
+
+  - alias: github
+    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-manager-github
+    spec:
+      statePath: .forge-ci/manager-github.json
+      tokenEnv: FORGE_CI_GITHUB_TOKEN
+
+engines:
+  - alias: here
+    type: compute
+    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-compute-local
+    manager: local
+
+  - alias: ci-state
+    type: state
+    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-state-git
+    manager: local
+    spec:
+      path: devtools-state
+      kinds: [dependency-lock]
+
+  - alias: actions
+    type: compute
+    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-compute-github
+    manager: github
+    spec:
+      repo: alexandremahdhaoui/devtools-factory
+      dir: devtools-factory
+      container:
+        file: .forge/toolchain-image
+      workspace:
+        bootstrapCommand: forge clone git@github.com:alexandremahdhaoui/devtools-factory.git .
+      secrets:
+        - name: FORGE_CI_GITHUB_TOKEN
+          fromEnv: FORGE_CI_GITHUB_TOKEN
+        - name: FORGE_CI_DISPATCH_TOKEN
+          fromEnv: FORGE_CI_DISPATCH_TOKEN
+      workflows:
+        - name: ci
+          kind: command
+          "on":
+            events: [member-pushed]
+            push:
+              branches: [main]
+              ignorePaths: ["*.md"]
+          reportFailure: true
+          job: apply
+          stepName: Apply the pipeline
+          secret: FORGE_CI_GITHUB_TOKEN
+          command: |
+            forge-ci apply --config forge-ci.yaml --root .
+
+  - alias: on-change
+    type: trigger
+    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-trigger-watch
+    manager: github
+    spec:
+      watch: [vib, rust-lsp-common, cvgen]
+      notify:
+        owner: alexandremahdhaoui
+        factory: devtools-factory
+        eventType: member-pushed
+        secret: FORGE_CI_DISPATCH_TOKEN
+
+  - alias: all-pass
+    type: promotion
+    engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-promotion-all
+    manager: local
+
+state: ci-state
+triggers: [on-change]
+
+targets:
+  - alias: check-config
+    binary: forge
+    args: [config, validate]
+    in: [vib, rust-lsp-common, cvgen, devtools-factory]
+
+  - alias: test-all
+    binary: forge
+    args: [test-all]
+    in: [vib, rust-lsp-common, cvgen, devtools-factory]
+
+stages:
+  - name: test
+    promotion: all-pass
+    substages:
+      - name: validate-configs
+        engine: here
+        manager: local
+        sync: true
+        targets: [check-config]
+      - name: test-all
+        engine: here
+        manager: local
+        sync: true
+        needs: [validate-configs]
+        targets: [test-all]

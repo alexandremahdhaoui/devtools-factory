@@ -1,0 +1,75 @@
+version: "1"
+name: devtools
+
+repos:
+  - name: vib
+    url: git@github.com:alexandremahdhaoui/vib.git
+    languages: [rust]
+
+  - name: rust-lsp-common
+    url: git@github.com:alexandremahdhaoui/rust-lsp-common.git
+    languages: [rust]
+
+  - name: cvgen
+    url: git@github.com:alexandremahdhaoui/cvgen.git
+    languages: [rust]
+
+  - name: devtools-factory
+    url: git@github.com:alexandremahdhaoui/devtools-factory.git
+
+  - name: devtools-state
+    url: git@github.com:alexandremahdhaoui/devtools-state.git
+
+  - name: forge-dev-codegen
+    url: git@github.com:alexandremahdhaoui/forge-dev-codegen.git
+
+dependencies:
+  rust:
+    anyhow: "1.0.105"
+    clap: '{ version = "4.6.10", features = ["derive"] }'
+    gen-lsp-types: "0.11.0"
+    granit-parser: "3.1.1"
+    lsp-server: "0.10.0"
+    mockall: "0.15.0"
+    ratatui: "0.30.2"
+    regex: "1.13.2"
+    serde: '{ version = "1.0.230", features = ["derive"] }'
+    serde-saphyr: "3.1.0"
+    serde_json: "1.0.157"
+    sha2: "0.11.3"
+    thiserror: "2.0.24"
+
+toolchain:
+  binaries:
+    - name: forge
+      module: github.com/alexandremahdhaoui/forge/cmd/forge
+      version: v0.50.10
+    - name: forge-factory
+      module: github.com/alexandremahdhaoui/forge-factory/cmd/forge-factory
+      version: v0.50.10
+    - name: forge-ci
+      module: github.com/alexandremahdhaoui/forge-ci/cmd/forge-ci
+      version: v0.50.10
+
+  image:
+    ref: ghcr.io/alexandremahdhaoui/forge
+    version: v0.50.10
+
+  runtimes:
+    go: { version: "1.26.5" }
+    rust: { version: "1.97.0" }
+
+engines:
+  - alias: go
+    engine: forge://github.com/alexandremahdhaoui/forge-factory/cmd/factory-lang-go
+  - alias: rust
+    engine: forge://github.com/alexandremahdhaoui/forge-factory/cmd/factory-lang-rust
+  - alias: fetch
+    engine: forge://github.com/alexandremahdhaoui/forge-factory/cmd/factory-fetch
+  - alias: install
+    engine: forge://github.com/alexandremahdhaoui/forge-factory/cmd/factory-install
+
+state:
+  engine: forge://github.com/alexandremahdhaoui/forge-ci/cmd/ci-state-git
+  spec:
+    path: ./devtools-state

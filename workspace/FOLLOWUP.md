@@ -9,10 +9,8 @@ Every step below names its number in the build order.
 Items under this heading run in parallel.
 
 - Step 1. The devtools workspace exists with compiling skeletons of `vib`, `rust-lsp-common` and `cvgen`. Alexandre has not tried the workspace yet.
-- Step 1. `vib` on GitHub holds only the Go version. The local main of `vib` holds the Rust crates and no longer holds the two old release workflows. The push waits for a review.
-- Step G. The design of the generators is being written.
-- Step G. A proof runs that tests can keep the layers of one Rust crate apart.
-- Step G. The design of atomic writes and rollback is being written.
+- Step G. Agents build the main program without private crates, the config generator and the table of port kinds in `forge-dev-codegen`.
+- Step G. The design of atomic writes and rollback is finished. A prototype was killed at every step and always ended in the state before or the state after.
 - Step 2 preparation is finished. 174 recorded cases hold the output of the Go version of vib.
 
 ## Next
@@ -34,16 +32,13 @@ Items under this heading run in parallel.
 
 ## Waiting on a human
 
-- Approve the design of the generators and the design of the language server base. Both designs are approved together.
-- Review the local commits of `vib` and `devtools-factory` before the push.
-- Step G. Generator addresses run the local checkout of `forge-dev-codegen`. Confirm the pinned commit of forge-factory in `forge-factory.yaml`, because no released version keeps `go.mod` of `forge-dev-codegen` unchanged.
-- Decide how a Rust repository with several crates joins the factory. The decision is needed only if the proof for one crate fails. forge-factory lists the root folder of each Rust repository as a crate. The manifests of `vib-app` and `cvgen-app` therefore sit at the repository root and point at `app/src`.
-- Decide the version number of the first devtools release. One forge-ci release gives the same version to every released repository.
+- Approve the design of the language server base before step G9.
 - Approve the later GitHub repositories `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` when their step starts.
 - Confirm each step in real use before the next step that depends on it starts.
 
 ## Deferred
 
+- Pipeline and version numbers wait until every tool is built. Work happens in the local factory. Open questions are a small factory inside the repository of one tool, versions across several repositories, and `forge-dev-codegen` as a member of the forge-factory workspace.
 - Storage types for vib other than files in a git repository. The storage port allows another type later.
 - Word output of the CV tool in Rust. Word output stays in Python at first and reads the parsed CV from Rust as JSON.
 
@@ -63,8 +58,12 @@ Rules for all phases, 2026-12-23:
 Workspace, 2026-12-23:
 
 - The workspace is `~/workspaces/devtools`.
-- `devtools-factory`, `devtools-state`, `rust-lsp-common` and `cvgen` are public repositories.
-- Each tool becomes one Rust crate with one folder per layer if tests prove that the layers stay apart. `vib` and `cvgen` keep a core, an app and a language server crate until the proof is finished.
+- `devtools-factory`, `devtools-state` and `rust-lsp-common` are public repositories.
+- Each tool becomes one Rust crate with one folder per layer. A test stage compiles the crate four times with fewer layers each time, so a wrong import between layers is a compiler error. Neovim runs the same check on save.
+- Generator addresses run the local checkout of `forge-dev-codegen`. forge-factory stays pinned to a commit of its main branch until the next release.
+- Every port kind is named as an action, such as `readClock` and `writeFile`.
+- vib refuses a mistake in a YAML file and explains the fix. Breaking changes of vib are welcome.
+- `vib sync` shows one list and asks one question.
 - `cdw` enters a workspace or a repository and uses fzf as the picker. No script named `repos` gets built.
 
 Pipeline and tests, 2026-12-23:

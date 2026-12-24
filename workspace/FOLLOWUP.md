@@ -8,7 +8,8 @@ Every step below names its number in the build order.
 
 Items under this heading run in parallel.
 
-- Step 1. The devtools workspace exists with compiling skeletons of `vib`, `rust-lsp-common` and `cvgen`. Alexandre has not tried the workspace yet.
+- Step 1. The devtools workspace exists with compiling skeletons of `vib`, `rust-lsp-common` and `cvgen`. `vib` and `cvgen` are one crate each since 2026-12-24, and the test stage `layers` keeps the layers apart. Alexandre has not tried the workspace yet.
+- Step G. No test stage compares the generated files of `vib` and `cvgen` with the output of the generators. The engine `generated-drift` refuses forge v0.50.10, because `forge-dev-codegen` requires forge v0.49.0. Add the stage `generated` after `forge-dev-codegen` requires the forge version of this workspace.
 - Step G. The main program without private crates, the config generator and the table of port kinds are on GitHub in `forge-dev-codegen`.
 - Step G. Agents build the port kinds for files, programs, git and cron with atomic writes and rollback, the command cell, and the strict direction of ports.
 - Step 2 preparation is finished. 174 recorded cases hold the output of the Go version of vib.
@@ -21,7 +22,7 @@ Items under this heading run in parallel.
 - Step 4, vib sync. Build `backup`, `sync`, the signature check, the secret scan, Repository, Workspace, `list`, `describe` and the public Claude skill.
 - Step 5, vib setup. Build `install.sh` with a sha256 check and a terminal UI in ratatui. Reuse the plan, confirm and run flow of github-cleaner.
 - Step 6, language server base. `rust-lsp-common` waits for the generator design. Build `rust-lsp-common` after the approval of both designs. Build `vib-ls` and `vib.nvim` from the generators afterwards.
-- Step 7, CV tool. Build `cvgen-core`, `cvgen-app`, `cvgen-ls` and `cvgen.nvim`. The whole step waits for step G. `cvgen-ls` waits for `rust-lsp-common`.
+- Step 7, CV tool. Build `cvgen` with its language server and `cvgen.nvim`. The whole step waits for step G. The language server waits for `rust-lsp-common`.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
 - Step 9, forge. Add one MCP tool to forge that returns its schema. Build `forge-ls` and `forge.nvim`.
 - Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10.

@@ -10,7 +10,7 @@ Rules for the devtools workspace. The global rules of the user apply too.
 
 ## Run forge by its pinned path
 
-Run `~/workspaces/devtools/.forge/bin/forge`. `forge-factory sync` installs the version that `forge-factory.yaml` declares at that path. A forge older than v0.48.0 cannot read the `engines` entry of the `forge.yaml` files here and fails with `type is required`.
+Run `~/workspaces/devtools/.forge/bin/forge`. `forge-factory sync` installs the version that `forge-factory.yaml` declares at that path. A forge older than v0.48.0 cannot read the `engines` entry in the `forge.yaml` of `rust-lsp-common` and fails with `type is required`.
 
 ```sh
 ~/workspaces/devtools/.forge/bin/forge config validate
@@ -44,22 +44,29 @@ The pipeline runs `forge config validate` and `forge test-all` in four repositor
 
 ## Crates
 
-| Folder | Content |
-|---|---|
-| `core/src` | `types`, `port` and `controller`. No I/O |
-| `app/src` | `adapter`, `driver` and `bin` of the command line tool |
-| `ls/src` | `adapter`, `driver` and `bin` of the language server |
+Each tool is one Rust crate at the root of its repository, and the test stage `layers` keeps the layers of the crate apart. The language server of a tool is a part of the same crate. The library `rust-lsp-common` has no layers.
 
-The manifest of the app crate sits at the repository root and points at `app/src`, because forge-factory lists the root folder of every Rust repository as a crate. The key `cargoMembers` in `forge.yaml` names the other crates.
+| Directory | Content | Can use |
+|---|---|---|
+| `src/types` | Plain data | No other layer |
+| `src/port` | Traits that an adapter implements | `types` |
+| `src/controller` | Decisions, and the traits that a driver calls | `port` and `types` |
+| `src/adapter` | Code that talks to one outside thing | `port` and `types` |
+| `src/driver` | Code that takes the input | The traits of the controllers and `types` |
+| `src/config` | Loader of the parameters | No layer |
+| `src/bin` | Main, which connects the layers | Every layer |
 
-A port trait lives in `core/src/port`. A controller consumes the port. An adapter implements the port. A driver never touches an adapter.
+- The stage `layers` runs the engine `layer-check`. The engine compiles four parts of the crate: the types alone, the controllers, the adapters and the drivers. Each part leaves out the layers that it must not know, so a wrong import is a compiler error.
+- The stage `goldenpath` refuses the known ways around the stage `layers`.
+- The generator `hexagonal-rust` writes `src/lib.rs`, the `mod.rs` of each layer, the config loader and main. The generator reads `forge-dev.yaml` and `wiring.yaml` at the root of the repository. Run `forge build` after a change to one of the two files.
+- A dependency that only one layer uses carries `optional = true` in `Cargo.toml`. The feature of the layer lists the dependency, such as `dep:anyhow` in `layer-main`. A feature is a named switch in `Cargo.toml`.
 
 ## Code
 
 - Write no comment. The stage `no-comment` refuses a comment in a Rust file. The Go code of vib v1 keeps its comments until the Rust version replaces it.
 - A test name is a full sentence.
-- A generated file is named `zz_generated` and is never edited by hand.
-- A test that writes files uses a temporary home folder.
+- The name of a generated file starts with `zz_generated`, or the first line of the file says `DO NOT EDIT`. Never edit a generated file by hand.
+- A test that writes files uses a temporary home directory.
 
 ## Git
 

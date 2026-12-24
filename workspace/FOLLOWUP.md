@@ -18,16 +18,16 @@ Items under this heading run in parallel.
 
 - Step G, generators. Step G comes after step 1 and before step 2. Build the generators for commands, parameters, ports, changes, end to end cases and the coverage linter in `forge-dev-codegen`. Build the generator `lsp-rust` in the same step. The generators are complete before vib core starts.
 - Step 2, vib core. Step 2 starts after step G. Build types, namespaces, validation, resolvers, render, `check`, `get`, `grep` and the output formats yaml, json, name and table. Correct the six examples and test each example.
-- Step 3, vib files. Build ScriptSet, FileSet, DocSet, CronJob, the record, the guardrails, read-only copies, the provenance line, `diff` and `apply`. Write one test per guardrail in a temporary home folder.
+- Step 3, vib files. Build ScriptSet, FileSet, DocSet, CronJob, the record, the guardrails, read-only copies, the provenance line, `diff` and `apply`. Write one test per guardrail in a temporary home directory.
 - Step 4, vib sync. Build `backup`, `sync`, the signature check, the secret scan, Repository, Workspace, `list`, `describe` and the public Claude skill.
 - Step 5, vib setup. Build `install.sh` with a sha256 check and a terminal UI in ratatui. Reuse the plan, confirm and run flow of github-cleaner.
-- Step 6, language server base. `rust-lsp-common` waits for the generator design. Build `rust-lsp-common` after the approval of both designs. Build `vib-ls` and `vib.nvim` from the generators afterwards.
-- Step 7, CV tool. Build `cvgen` with its language server and `cvgen.nvim`. The whole step waits for step G. The language server waits for `rust-lsp-common`.
+- Step 6, language server base. `rust-lsp-common` waits for the generator design. Build `rust-lsp-common` after the approval of both designs. Build the language server of vib and `vib.nvim` from the generators afterwards.
+- Step 7, CV tool. Build `cvgen` with its language server and `cvgen.nvim`. The whole step waits for step G. The language server of cvgen waits for `rust-lsp-common`.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
 - Step 9, forge. Add one MCP tool to forge that returns its schema. Build `forge-ls` and `forge.nvim`.
 - Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10.
 - Add `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
-- Tests that apply to every vib step: a temporary home folder covers setup, apply, a local edit, a conflict, a profile change, a removed script and an unsigned commit.
+- Tests that apply to every vib step: a temporary home directory covers setup, apply, a local edit, a conflict, a profile change, a removed script and an unsigned commit.
 - Test for `vib.nvim`: Neovim refuses `:w` on a managed copy and accepts `:w!`.
 
 ## Waiting on a human
@@ -59,7 +59,7 @@ Workspace, 2026-12-23:
 
 - The workspace is `~/workspaces/devtools`.
 - `devtools-factory`, `devtools-state` and `rust-lsp-common` are public repositories.
-- Each tool becomes one Rust crate with one folder per layer. A test stage compiles the crate four times with fewer layers each time, so a wrong import between layers is a compiler error. Neovim runs the same check on save.
+- Each tool becomes one Rust crate with one directory per layer. A test stage compiles four parts of the crate, so a wrong import between layers is a compiler error. Neovim runs the same check on save.
 - Generator addresses run the local checkout of `forge-dev-codegen`. The workspace uses the released forge-factory v0.51.0.
 - Adapter ports go into controllers. Controller ports go into drivers. Every layer can use the types. A driver never sees an adapter port. Decided on 2026-12-24.
 - Every port kind is named as an action, such as `readClock` and `writeFile`.
@@ -71,8 +71,8 @@ Pipeline and tests, 2026-12-23:
 
 - The pipeline runs only on the local machine. The pipeline has one stage named `test`, keeps its records in `.forge-ci/state` and pushes nothing.
 - A release step joins the pipeline before v2.0.0 of vib.
-- The end to end cases run inside one bubblewrap sandbox around the whole stage. bubblewrap is a Linux program that hides the home folder and the network from a test.
-- Each end to end case has its own folder. The stage fails when bubblewrap is missing.
+- The end to end cases run inside one bubblewrap sandbox around the whole stage. bubblewrap is a Linux program that hides the home directory and the network from a test.
+- Each end to end case has its own directory. The stage fails when bubblewrap is missing.
 - The Go release workflows `release.yaml` and `goreleaser.yaml` are deleted from vib.
 
 Specs and generators, decisions of Alexandre on 2026-12-23:
@@ -83,7 +83,7 @@ Specs and generators, decisions of Alexandre on 2026-12-23:
 - The specs use the words port and change. The word effect is no longer used.
 - Every key in a YAML spec generates code. An informational key is forbidden, because text that generates nothing drifts away from the code.
 - A parameter is declared once in the spec. The flag, the environment variable and the config file entry of the parameter are generated.
-- No catch-all parameter for isolation or testing exists. Each outside dependency, such as the home folder, gets an ordinary parameter that users can use too.
+- No catch-all parameter for isolation or testing exists. Each outside dependency, such as the home directory, gets an ordinary parameter that users can use too.
 - A command declares its ports and fills a list of changes. Generated code shows the changes, asks for confirmation and performs the changes with atomic writes and rollback. Decisions, such as the comparison of two files, stay in handwritten Rust.
 - End to end cases are declared in YAML. A linter requires a case for every command, every parameter, every declared error and every declared change.
 - The generators are complete before vib core starts. `rust-lsp-common` waits for the generator design.
@@ -99,24 +99,24 @@ vib design, 2026-12-23:
 - A profile is named after a machine type, for example linux or wsl. vib refuses by name a profile that names a missing set.
 - Resource kinds are ExpressionSet, Resolver, Profile, ScriptSet, FileSet, DocSet, CronJob, Repository and Workspace.
 - CronJob installs a cron job.
-- ScriptSet places a folder of scripts in `~/.local/bin`. Each script has a one line description in the YAML. vib refuses a script without a description and a description without a script.
+- ScriptSet places a directory of scripts in `~/.local/bin`. Each script has a one line description in the YAML. vib refuses a script without a description and a description without a script.
 - A script is preferred over an alias or a function. A function that changes the current shell cannot become a script.
-- FileSet places files at the same path under the home folder. DocSet is a folder of notes that vib never copies to the home folder.
+- FileSet places files at the same path under the home directory. DocSet is a directory of notes that vib never copies to the home directory.
 - Repository is a git repository that vib clones when missing and never changes afterwards. Workspace is a factory that vib hands to `forge clone`.
 - vib refuses a set whose name equals a resource kind. `vib get notes todo.md` works for a DocSet named notes.
 - Commands are `setup`, `diff`, `apply`, `backup`, `sync`, `render`, `check`, `create`, `get`, `list`, `describe`, `edit`, `delete` and `grep`.
 - `vib diff` prints the changed lines exactly like `git diff` with colors. A parameter gives structured JSON output.
 - Push on sync and the check of commit signatures are choices in `vib setup`. `vib setup` recommends the signature check.
-- Every kind has its own validation in `vib-core`. `vib check`, `vib apply`, the storage layer and `vib-ls` call the same code.
+- Every kind has its own validation in the crate `vib`. `vib check`, `vib apply`, the storage layer and the language server of vib call the same code.
 - The Claude skill is public and lives in the vib repository. The vib repository is also a Claude Code plugin marketplace. The skill has at most 25 lines and names no private script. A test runs every command that the skill names.
 
 vib guardrails for managed files, 2026-12-23:
 
 - vib records the path, sha256, mode and owning resource of every file it writes. vib never deletes a path that is not in the record.
 - vib compares the sha256 of a file with the record before a change. vib refuses by name a file that differs and a file that vib does not know. `vib backup PATH` takes an unknown file over.
-- A path in YAML is literal and relative to the home folder. vib refuses `$`, `~`, `*`, `?`, `..` and absolute paths. vib never calls a shell to write or delete.
-- vib refuses a path with a symlink in any parent folder and opens files relative to the home folder handle.
-- vib has no recursive delete. vib removes a folder only when vib created the folder and the folder is empty.
+- A path in YAML is literal and relative to the home directory. vib refuses `$`, `~`, `*`, `?`, `..` and absolute paths. vib never calls a shell to write or delete.
+- vib refuses a path with a symlink in any parent directory and opens files relative to the home directory handle.
+- vib has no recursive delete. vib removes a directory only when vib created the directory and the directory is empty.
 - vib checks the whole plan first, takes a lock, writes a temporary file and renames the file into place.
 - vib refuses by name a profile in which two resources claim one path.
 - vib refuses a script name that hides a system command unless the YAML declares it.
@@ -130,6 +130,6 @@ Language servers, 2026-12-23:
 - `rust-lsp-common` holds the message loop, the open documents, YAML parsing with positions, the text position conversion and the generic rules. The crates are lsp-server, gen-lsp-types and granit-parser.
 - `lsp.yaml` declares one server. `lsp-rust` reads `lsp.yaml` and writes `zz_generated` files. `lsp-rust` lives in `forge-dev-codegen`.
 - Each Neovim plugin has one generated file named `plugin/zz_generated_NAME.lua`.
-- `vib-ls` runs shellcheck on the exact YAML line and completes names from the profile. `vib-ls` warns in a managed copy and offers a jump to the source file.
-- `cvgen-ls` reports the linter rules while typing and the page count on save. `cvgen` holds no CV text.
+- The language server of vib runs shellcheck on the exact YAML line and completes names from the profile. The language server of vib warns in a managed copy and offers a jump to the source file.
+- The language server of cvgen reports the linter rules while typing and the page count on save. `cvgen` holds no CV text.
 - `forge-ls` reports unknown and missing keys, completes engine URIs and spec fields and runs a stage as a code action.

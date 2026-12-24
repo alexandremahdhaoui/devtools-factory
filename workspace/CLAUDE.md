@@ -58,14 +58,14 @@ Each tool is one Rust crate at the root of its repository, and the test stage `l
 
 - The stage `layers` runs the engine `layer-check`. The engine compiles four parts of the crate: the types alone, the controllers, the adapters and the drivers. Each part leaves out the layers that it must not know, so a wrong import is a compiler error.
 - The stage `goldenpath` refuses the known ways around the stage `layers`.
-- The generator `hexagonal-rust` writes `src/lib.rs`, the `mod.rs` of each layer, the config loader and main. The generator reads `forge-dev.yaml` and `wiring.yaml` at the root of the repository. Run `forge build` after a change to one of the two files.
+- The generator `hexagonal-rust` writes `src/lib.rs`, the `mod.rs` of each layer, `src/config/mod.rs` and main. The generator `configgen-gen` writes the config loader `src/config/zz_generated_config.rs`. Both generators run from `forge-dev.yaml` and `wiring.yaml` at the root of the repository. Run `forge build` after a change to one of the two files.
 - A dependency that only one layer uses carries `optional = true` in `Cargo.toml`. The feature of the layer lists the dependency, such as `dep:anyhow` in `layer-main`. A feature is a named switch in `Cargo.toml`.
 
 ## Code
 
 - Write no comment. The stage `no-comment` refuses a comment in a Rust file. The Go code of vib v1 keeps its comments until the Rust version replaces it.
 - A test name is a full sentence.
-- The name of a generated file starts with `zz_generated`, or the first line of the file says `DO NOT EDIT`. Never edit a generated file by hand.
+- The name of a generated file starts with `zz_generated`, or the first line of the file says `DO NOT EDIT`. The one exception is `docs/schema.md`, which `forge-dev` writes without the name and without the line. Never edit a generated file by hand.
 - A test that writes files uses a temporary home directory.
 
 ## Git

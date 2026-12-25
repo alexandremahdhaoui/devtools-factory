@@ -6,11 +6,7 @@ Every step below names its number in the build order.
 
 ## Now
 
-Items under this heading run in parallel.
-
-- Step G. Agents repair the generated Rust server, because the server ignores the key `format` of an API document and accepts a wrong uuid.
-- Step G. The clean stop of a generated server and the line number of each mistake in a spec are built and reviewed. Both changes wait for the repair of `format` and for one more run of all test stages before the push.
-- Step G. The pipeline of forge tests the newest repairs of forge, forge-ci and forge-factory and then releases a new version.
+- Nobody works on a step since 2026-12-25. The next work starts after the answers under Waiting on a human, or with a part under Next that nothing blocks.
 
 ## Next
 
@@ -38,6 +34,7 @@ Questions that block work:
 
 - Step 9. How does `forge-ls` ask forge for the mistakes in a file? One forge that keeps running answers fast and needs a new port kind. A new start of forge for each check is simpler and slower. Seven smaller choices for `forge-ls` wait too.
 - Step 9. May an engine that builds files also offer other tools? The tool `check` of forge-dev names each mistake in a spec file with its line. The tool is built and reviewed, and its push waits for this answer and for six smaller choices.
+- Step G. How does an end to end case test a command that needs a running server? The proposal is a new key that starts the server of the same program first. Newer generators wait for this answer and for the release of the tool `check`. The newer generators stop a server cleanly, name the line of each mistake in a spec and refuse a wrong uuid or date.
 - Step 2. How does a controller of vib get the resource files? A new port kind can find the files, check the files and give typed values. The other way is a conversion that a person writes, and every type then exists twice.
 - Step 2. May a schema allow an unquoted number such as `PORT: 8080` for a text? The YAML reader refuses such a value today. Eight smaller choices for vib core wait too.
 - Step G. Which version of `forge-dev-codegen` does this workspace use? forge v0.57.0 asks for a version, and the newest generators need a controller that `vib` and `cvgen` do not have yet. Local commits move four repositories to forge v0.57.0 and wait for this answer.
@@ -52,6 +49,8 @@ Questions that block nothing today:
 - May a person add a file with small conversions in `src/types`?
 - May a declared error message repeat a value that the client sent?
 - How long may a generated server finish open requests after a stop signal?
+- May a person choose the name of the variable and of the flag for the address of a generated server?
+- May the spec of a container name the command that starts the program?
 - May a UDP session move to a new address without a new login, and may its end run beside the other sessions?
 - Is the loop with the Go standard library right for a reconciler without Kubernetes?
 - How does the linter of the reconcilers know which label domains belong to different owners?
@@ -69,7 +68,7 @@ Finished work that Alexandre has not confirmed:
 - Step G. The ports of `tui-rust` for terminal screens are on GitHub since 2026-12-25.
 - Step G. The generator `reconciler-go` is on GitHub since 2026-12-25.
 - Step G. The forge skills in version 0.5.0 describe the new layout and are on GitHub since 2026-12-25.
-- Step 9. forge v0.57.0 is released since 2026-12-25. The allow list, the tool `openapi` in every generated engine and the check of `forge.yaml` with line numbers are part of the release.
+- Step 9. forge v0.58.0 is released since 2026-12-25. The allow list, the tool `openapi` in every generated engine and the check of `forge.yaml` with line numbers are part of the release.
 - Step 2 preparation is finished. 174 recorded cases hold the output of the Go version of vib.
 
 Approvals for later steps:

@@ -6,7 +6,7 @@ Every step below names its number in the build order.
 
 ## Now
 
-- Nobody works on a step since 2026-12-25. The next work starts after the answers under Waiting on a human, or with a part under Next that nothing blocks.
+- No agent has worked on a step since 2026-12-25 at 11:05. The next work starts after the answers under Waiting on a human, or with a part under Next that nothing blocks.
 
 ## Next
 
@@ -34,7 +34,7 @@ Questions that block work:
 
 - Step 9. How does `forge-ls` ask forge for the mistakes in a file? One forge that keeps running answers fast and needs a new port kind. A new start of forge for each check is simpler and slower. Seven smaller choices for `forge-ls` wait too.
 - Step 9. May an engine that builds files also offer other tools? The tool `check` of forge-dev names each mistake in a spec file with its line. The tool is built and reviewed, and its push waits for this answer and for six smaller choices.
-- Step G. How does an end to end case test a command that needs a running server? The proposal is a new key that starts the server of the same program first. Newer generators wait for this answer and for the release of the tool `check`. The newer generators stop a server cleanly, name the line of each mistake in a spec and refuse a wrong uuid or date.
+- Step G. How does an end to end case test a command that needs a running server? The proposal is a new key that starts the server of the same program first. An agent builds the chosen way after the answer. Newer generators wait for this work and for the release of the tool `check`. The newer generators name the line of each mistake in a spec. A server from the newer generators stops cleanly and refuses a wrong uuid or date.
 - Step 2. How does a controller of vib get the resource files? A new port kind can find the files, check the files and give typed values. The other way is a conversion that a person writes, and every type then exists twice.
 - Step 2. May a schema allow an unquoted number such as `PORT: 8080` for a text? The YAML reader refuses such a value today. Eight smaller choices for vib core wait too.
 - Step G. Which version of `forge-dev-codegen` does this workspace use? forge v0.57.0 asks for a version, and the newest generators need a controller that `vib` and `cvgen` do not have yet. Local commits move four repositories to forge v0.57.0 and wait for this answer.

@@ -8,23 +8,25 @@ Every step below names its number in the build order.
 
 Items under this heading run in parallel.
 
-- Step 1. The devtools workspace exists with compiling skeletons of `vib`, `rust-lsp-common` and `cvgen`. `vib` and `cvgen` are one crate each since 2026-12-24, and the test stage `layers` keeps the layers apart. Alexandre has not tried the workspace yet.
-- Step G. No test stage compares the generated files of `vib` and `cvgen` with the output of the generators. The engine `generated-drift` refuses forge v0.50.10, because `forge-dev-codegen` requires forge v0.49.0. Add the stage `generated` after `forge-dev-codegen` requires the forge version of this workspace.
-- Step G. The main program without private crates, the config generator and the table of port kinds are on GitHub in `forge-dev-codegen`.
-- Step G. Agents build the port kinds for files, programs, git and cron with atomic writes and rollback, the command cell, and the strict direction of ports.
-- Step 2 preparation is finished. 174 recorded cases hold the output of the Go version of vib.
+- Step G. Agents repair the generated Rust server, because the server ignores the key `format` of an API document and accepts a wrong uuid.
+- Step G. The clean stop of a generated server and the line number of each mistake in a spec are built and reviewed. Both changes wait for the repair of `format` and for one more run of all test stages before the push.
+- Step G. The pipeline of forge tests the newest repairs of forge, forge-ci and forge-factory and then releases a new version.
 
 ## Next
 
-- Step G, generators. Step G comes after step 1 and before step 2. Build the generators for commands, parameters, ports, changes, end to end cases and the coverage linter in `forge-dev-codegen`. Build the generator `lsp-rust` in the same step. The generators are complete before vib core starts.
-- Step 2, vib core. Step 2 starts after step G. Build types, namespaces, validation, resolvers, render, `check`, `get`, `grep` and the output formats yaml, json, name and table. Correct the six examples and test each example.
+- Step 9, forge. Build `forge-ls`, `forge.nvim` and the hook for Claude Code. A hook is a command that Claude Code runs by itself after each edit. Step 9 comes before step 2 since 2026-12-24 and waits for the answers on `forge-ls` and on the tool `check`.
+- Step G, open parts. Build the generator for Helm charts of programs in every language. Give the config loaders of Go, Python and TypeScript the parameter `configFile`, lists and enums. Nothing blocks these two parts.
+- Step G, Go generators. Build the generators for commands, main, port kinds and end to end cases in Go. The Go generators wait for the answers on the layout of Go programs.
+- Step G, speed. The tests of the generator `hexagonal-rust` need 13 to 15 minutes. Measure the time of each test before the next larger change of the generator.
+- Step G. No test stage compares the generated files of `vib` and `cvgen` with the output of the generators. Add the stage `generated` after the answer on the version of the generators.
+- Correct the section Crates in `CLAUDE.md` of this workspace, because the section does not name `controllers.yaml`.
+- Step 2, vib core. Step 2 starts after step 9 and after the answers on vib core. Build types, namespaces, validation, resolvers, render, `check`, `get`, `grep` and the output formats yaml, json, name and table. Correct the six examples and test each example.
 - Step 3, vib files. Build ScriptSet, FileSet, DocSet, CronJob, the record, the guardrails, read-only copies, the provenance line, `diff` and `apply`. Write one test per guardrail in a temporary home directory.
 - Step 4, vib sync. Build `backup`, `sync`, the signature check, the secret scan, Repository, Workspace, `list`, `describe` and the public Claude skill.
 - Step 5, vib setup. Build `install.sh` with a sha256 check and a terminal UI in ratatui. Reuse the plan, confirm and run flow of github-cleaner.
-- Step 6, language server base. `rust-lsp-common` waits for the generator design. Build `rust-lsp-common` after the approval of both designs. Build the language server of vib and `vib.nvim` from the generators afterwards.
-- Step 7, CV tool. Build `cvgen` with its language server and `cvgen.nvim`. The whole step waits for step G. The language server of cvgen waits for `rust-lsp-common`.
+- Step 6, language server of vib. Build the language server of vib and `vib.nvim` with the generator `lsp-rust`. Build the port kind that reads the output of a program first, because the language server needs the output of shellcheck.
+- Step 7, CV tool. Build `cvgen` with its language server and `cvgen.nvim`. Step 7 comes after vib. The generators for the step exist.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
-- Step 9, forge. Add one MCP tool to forge that returns its schema. Build `forge-ls` and `forge.nvim`.
 - Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10.
 - Add `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
 - Tests that apply to every vib step: a temporary home directory covers setup, apply, a local edit, a conflict, a profile change, a removed script and an unsigned commit.
@@ -32,7 +34,46 @@ Items under this heading run in parallel.
 
 ## Waiting on a human
 
-- Approve the design of the language server base before step G9.
+Questions that block work:
+
+- Step 9. How does `forge-ls` ask forge for the mistakes in a file? One forge that keeps running answers fast and needs a new port kind. A new start of forge for each check is simpler and slower. Seven smaller choices for `forge-ls` wait too.
+- Step 9. May an engine that builds files also offer other tools? The tool `check` of forge-dev names each mistake in a spec file with its line. The tool is built and reviewed, and its push waits for this answer and for six smaller choices.
+- Step 2. How does a controller of vib get the resource files? A new port kind can find the files, check the files and give typed values. The other way is a conversion that a person writes, and every type then exists twice.
+- Step 2. May a schema allow an unquoted number such as `PORT: 8080` for a text? The YAML reader refuses such a value today. Eight smaller choices for vib core wait too.
+- Step G. Which version of `forge-dev-codegen` does this workspace use? forge v0.57.0 asks for a version, and the newest generators need a controller that `vib` and `cvgen` do not have yet. Local commits move four repositories to forge v0.57.0 and wait for this answer.
+- Step G. Where do the files of a generated Go program stand, and who starts its reconcilers? A reconciler is a function that brings the real state closer to the wanted state. Four choices block the Go generators.
+
+Questions that block nothing today:
+
+- Step 5. Does `vib setup` show its changes inside the terminal screen or after the screen closes?
+- May a language server mark a problem as a warning beside an error?
+- Does a language server refuse a relative path in a finding, or does the server complete the path?
+- How long may an editor wait for an engine that does not answer?
+- May a person add a file with small conversions in `src/types`?
+- May a declared error message repeat a value that the client sent?
+- How long may a generated server finish open requests after a stop signal?
+- May a UDP session move to a new address without a new login, and may its end run beside the other sessions?
+- Is the loop with the Go standard library right for a reconciler without Kubernetes?
+- How does the linter of the reconcilers know which label domains belong to different owners?
+- May a generated config key drop a word that stands twice, as in `entry_verifier_secret_secret`?
+- Do ten new refusals of the YAML readers stay, for example for an unknown tag?
+
+Finished work that Alexandre has not confirmed:
+
+- Step 1. The devtools workspace exists with compiling skeletons of `vib`, `rust-lsp-common` and `cvgen`. `vib` and `cvgen` are one crate each since 2026-12-24, and the test stage `layers` keeps the layers apart. Alexandre has not tried the workspace yet.
+- Step G. The main program without private crates, the config generator and the table of port kinds are on GitHub in `forge-dev-codegen`.
+- Step G. The port kinds for files, programs, git and cron with atomic writes and rollback, the command cell and the strict direction of ports are on GitHub since 2026-12-24.
+- Step G. The end to end cases with their coverage linter are on GitHub since 2026-12-24.
+- Step G. The layout with `controllers.yaml` and the adapters with one file per function are on GitHub since 2026-12-25.
+- Step G. The generator `lsp-rust` and the crate `rust-lsp-common` are on GitHub since 2026-12-25.
+- Step G. The ports of `tui-rust` for terminal screens are on GitHub since 2026-12-25.
+- Step G. The generator `reconciler-go` is on GitHub since 2026-12-25.
+- Step G. The forge skills in version 0.5.0 describe the new layout and are on GitHub since 2026-12-25.
+- Step 9. forge v0.57.0 is released since 2026-12-25. The allow list, the tool `openapi` in every generated engine and the check of `forge.yaml` with line numbers are part of the release.
+- Step 2 preparation is finished. 174 recorded cases hold the output of the Go version of vib.
+
+Approvals for later steps:
+
 - Approve the later GitHub repositories `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` when their step starts.
 - Confirm each step in real use before the next step that depends on it starts.
 
@@ -52,7 +93,7 @@ Rules for all phases, 2026-12-23:
 - Each `.nvim` repository is pure Lua and as small as possible.
 - Work on vib happens on main. No feature branch.
 - Stop and ask Alexandre at every design choice. Present each design with mermaid diagrams before building.
-- Ask Alexandre before a push to GitHub and before a new GitHub repository.
+- Ask Alexandre before a push to GitHub and before a new GitHub repository. The decision of 2026-12-25 on pushes replaces the part on pushes, and a new repository still needs a yes.
 - A plan covers every open request of Alexandre and never only the newest one.
 
 Workspace, 2026-12-23:
@@ -84,7 +125,7 @@ Specs and generators, decisions of Alexandre on 2026-12-23:
 - Every key in a YAML spec generates code. An informational key is forbidden, because text that generates nothing drifts away from the code.
 - A parameter is declared once in the spec. The flag, the environment variable and the config file entry of the parameter are generated.
 - No catch-all parameter for isolation or testing exists. Each outside dependency, such as the home directory, gets an ordinary parameter that users can use too.
-- A command declares its ports and fills a list of changes. Generated code shows the changes, asks for confirmation and performs the changes with atomic writes and rollback. Decisions, such as the comparison of two files, stay in handwritten Rust.
+- A command declares its ports and fills a list of changes. Generated code shows the changes, asks for confirmation and performs the changes with atomic writes and rollback. Decisions, such as the comparison of two files, stay in handwritten Rust. The decision of 2026-12-24 on `controllers.yaml` moves the ports from the command to the controller.
 - End to end cases are declared in YAML. A linter requires a case for every command, every parameter, every declared error and every declared change.
 - The generators are complete before vib core starts. `rust-lsp-common` waits for the generator design.
 - The allowed keys of a YAML file exist in one schema. The command line and the language server both use that schema.
@@ -133,3 +174,40 @@ Language servers, 2026-12-23:
 - The language server of vib runs shellcheck on the exact YAML line and completes names from the profile. The language server of vib warns in a managed copy and offers a jump to the source file.
 - The language server of cvgen reports the linter rules while typing and the page count on save. `cvgen` holds no CV text.
 - `forge-ls` reports unknown and missing keys, completes engine URIs and spec fields and runs a stage as a code action.
+
+Specs and generators, decisions of Alexandre on 2026-12-24:
+
+- One controller serves several drivers and knows no protocol. The file `controllers.yaml` at the root of a project declares the types, the controllers and their ports.
+- Commands and servers stand in `src/driver`. Generated clients stand in `src/adapter`. A driver never changes files and never starts programs.
+- The generator writes every adapter. A person writes the struct in `adapter.rs` and one file per function. An adapter made completely by hand is refused.
+- The API document defines the outside model, and the program has its own types. A controller returns a struct and never a finished text.
+- A command takes words without a flag, such as `vib describe morning`. General parameters work before and after the command. Only the flag `--force` skips the question before a change.
+- Every program has the parameter `configFile` with a default path. The author changes the default in the spec, and the user changes the path.
+- A secret has at least 8 characters, and only a text can be a secret. A database holds only the digest of a secret. A digest is a fixed fingerprint of a text.
+- The key `note` goes away, because the key generates nothing. The key `description` stays, because the help text prints it.
+- The generator refuses every part of an API document that it cannot generate. A generated server never changes a text by itself.
+- A test stage that finds 0 tests fails. The cases stand in `e2e/cases.yaml`.
+- A run of a reconciler finds the current state, does one step and ends. Nobody declares a next state. A linter proves that every case is covered.
+- The YAML of a reconciler lists the things that the reconciler manages. A pattern names the labels that belong to the program.
+- A UDP session ends after an idle time from the config, 60 seconds by default. A closing message ends a session early, and a silent client sends a heartbeat.
+- Every step gets built completely. Alexandre refused a shorter plan that reaches vib faster.
+- Every YAML text uses block style with one key per line. Braces and square brackets are allowed only for an empty map or an empty list.
+
+Language servers and forge, decisions of Alexandre on 2026-12-24:
+
+- The design of the language server base is approved. The form of `lsp.yaml` is approved too.
+- OpenAPI is the only format for a schema. Every engine returns its own OpenAPI document. An unknown key is always refused.
+- `forge-ls` gets built directly after the generator `lsp-rust` and before vib core.
+- Claude Code uses a hook after each edit, so a subagent sees a mistake at once.
+- forge starts only engines and repositories on an allow list. Everything below github.com/alexandremahdhaoui is allowed by default.
+- Go programs get the same generators as Rust programs. A command and its tool for agents come from one declaration.
+- Only the steps 5, 8 and 10 wait until Alexandre has used the result himself. Work on the other steps continues after tests and review.
+
+Decisions of Alexandre on 2026-12-25:
+
+- Agents push a finished branch of an existing repository after a passed review and after all test stages on exactly the pushed commit.
+- At most 8 subagents run at once. Nobody cancels a running subagent.
+- The stage lint only reports and never changes a file. Formatting belongs to `forge build`.
+- A test environment has no fixed time limit of 15 minutes, and no new setting replaces the limit.
+- The names of the editor steps in `e2e/cases.yaml` are accepted.
+- The work continues without waiting for Alexandre. Design decisions stay with him and become questions.

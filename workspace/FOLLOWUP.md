@@ -16,7 +16,7 @@ Every step below names its number in the build order.
 ## Next
 
 - Step 9, forge. Build `forge-ls`, `forge.nvim` and the hook for Claude Code. A hook is a command that Claude Code runs by itself after each edit. Step 9 and step 2 run at the same time since 2026-12-25. The design of the forge server for `forge-ls` is ready and waits for an answer.
-- Step G, open parts. Give the config loaders of Go, Python and TypeScript the parameter `configFile`, lists and enums. The change is built and runs its complete tests.
+- Step G, open parts. Give the config loaders of Go, Python and TypeScript the parameter `configFile`, lists and enums. The new config loaders are built on this machine, and their complete tests run together with the tests of the Helm charts.
 - Step G, container images. Build the generated container images after the answers on the design.
 - Step G. No test stage compares the generated files of `vib` and `cvgen` with the output of the generators. Add the stage `generated` after the answer on the version of the generators.
 - Correct the section Crates in `CLAUDE.md` of this workspace, because the section does not name `controllers.yaml`.
@@ -39,12 +39,12 @@ Questions that block work:
 - Step G. Create the key pair that signs the registry of engines. The release of the registry waits for the key.
 - Step 2. Which files does `vib get` read, what does its table show, and may a controller return a type of the OpenAPI document?
 - Step 2. May vib ask bash with `bash -n` for grammar mistakes inside a function? A function without `fi` stops the complete profile today.
-- Step 9. Does `forge-ls` share one running forge, or does each question start its own forge? The measurements speak for one forge per question.
+- Step 9. Does `forge-ls` share one running forge, or does `forge-ls` start a new forge for each question? A study measured both ways and recommends a new forge for each question.
 - Step G. What is the form of an end to end case with several steps?
 - Step G. How do the specs declare a container image?
 - Step G. Nine choices for the Go generators wait, for example the name of the driver in a program without Kubernetes.
 - Step 3. What does `vib sync` do without a network, and does `vib apply -f` place the files of its one resource at once? `vib apply` without a file does not exist, and `vib sync` makes the machine equal to the repository.
-- Step G. Which version of `forge-dev-codegen` does this workspace use? forge v0.57.0 asks for a version, and the newest generators need a controller that `vib` and `cvgen` do not have yet. Local commits move four repositories to forge v0.57.0 and wait for this answer.
+- Step G. Which version of `forge-dev-codegen` does this workspace use? forge asks for a version since v0.57.0, and the newest generators need a controller. `vib` has its first controller in a commit on this machine, and `cvgen` has no controller yet. Local commits move four repositories to forge v0.57.0 and wait for this answer.
 
 Questions that block nothing today:
 
@@ -61,6 +61,12 @@ Questions that block nothing today:
 - How does the linter of the reconcilers know which label domains belong to different owners?
 - May a generated config key drop a word that stands twice, as in `entry_verifier_secret_secret`?
 - Do ten new refusals of the YAML readers stay, for example for an unknown tag?
+- May an unquoted number be the name of an entry in a YAML map, as in `8080: {}`?
+- How does an engine declare an own command, such as `e2e-test-runner explain CASE`?
+- May an end to end case expect an empty output, and may a case use a short flag such as `-o`?
+- May an agent see or give a secret parameter of a command?
+- Does a tool choose the time limit and the largest answer of the port kind `readProgramOutput`, and may a controller give the program an input text?
+- Six choices for the tool `lint` of forge are open. The first three are the place of a mistake in `controllers.yaml`, the way of the `forge-lint` findings to the editor, and documents for `forge-factory.yaml` and `forge-ci.yaml`. The other three are the part of a document for a file such as `wiring.yaml`, the answer for a generated file that somebody changed, and the line of a mistake in a proto file.
 
 Finished work that Alexandre has not confirmed:
 
@@ -149,10 +155,10 @@ vib design, 2026-12-23:
 - FileSet places files at the same path under the home directory. DocSet is a directory of notes that vib never copies to the home directory.
 - Repository is a git repository that vib clones when missing and never changes afterwards. Workspace is a factory that vib hands to `forge clone`.
 - vib refuses a set whose name equals a resource kind. `vib get notes todo.md` works for a DocSet named notes.
-- Commands are `setup`, `diff`, `apply`, `backup`, `sync`, `render`, `check`, `create`, `get`, `list`, `describe`, `edit`, `delete` and `grep`.
+- Commands are `setup`, `diff`, `apply`, `backup`, `sync`, `render`, `lint`, `create`, `get`, `list`, `describe`, `edit`, `delete` and `grep`.
 - `vib diff` prints the changed lines exactly like `git diff` with colors. A parameter gives structured JSON output.
 - Push on sync and the check of commit signatures are choices in `vib setup`. `vib setup` recommends the signature check.
-- Every kind has its own validation in the crate `vib`. `vib check`, `vib apply`, the storage layer and the language server of vib call the same code.
+- Every kind has its own validation in the crate `vib`. `vib lint`, `vib apply`, the storage layer and the language server of vib call the same code.
 - The Claude skill is public and lives in the vib repository. The vib repository is also a Claude Code plugin marketplace. The skill has at most 25 lines and names no private script. A test runs every command that the skill names.
 
 vib guardrails for managed files, 2026-12-23:
@@ -227,3 +233,16 @@ Decisions of Alexandre on 2026-12-25:
 - The commands and tools that report mistakes are named `lint`, never `check`.
 - The driver that starts the reconcilers of a Kubernetes operator is `internal/driver/operatordriver`.
 - Breaking changes are fine in every repository, because nobody else uses the tools yet. No old name and no compatibility code stays.
+- No repository uses an unmaintained library, and all dependencies stay up to date.
+- `vib apply -f FILE` handles exactly the one resource in the file. `vib apply` without a file does not exist.
+- `vib sync` makes the whole machine equal to the repository and also commits, fetches and pushes.
+- vib refuses a variable name that the shell cannot use, a value in a set of the resolver `plain`, an alias without a value, a set that a profile names twice, and a missing name in `vib get`.
+- vib prints JSON as a list when the user names no resource. vib keeps `&` and emoji as normal characters and leaves empty keys out.
+- The lint command of vib comes from the generator of the language server. A resolver writes the placeholder `%l` for single quotes, and `vib grep` uses the crate `regex`.
+- The language server declares an event that asks a controller for the OpenAPI document of an engine.
+- A pattern of files in `lsp.yaml` may hold `**` for any number of directories.
+- An action of a language server may insert a text or run a command of forge.
+- A tool may exist without own commands, so `forge-ls` offers only `lsp` and `lint`.
+- The hook for Claude Code lives in the repository `forge-skills`.
+- `forge-ls` supports `forge.yaml` first and leaves out `config/config.yaml`.
+- All reconcilers of a Go program stand in one directory. The Go types of Kubernetes kinds stand in `internal/types/v1alpha1types`, and the definitions of the kinds stand only in the Helm chart.

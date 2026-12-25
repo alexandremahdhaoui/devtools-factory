@@ -6,21 +6,25 @@ Every step below names its number in the build order.
 
 ## Now
 
-- No agent has worked on a step since 2026-12-25 at 11:05. The next work starts after the answers under Waiting on a human, or with a part under Next that nothing blocks.
+- Step 2, vib core. `vib render`, `vib grep`, `vib lint` and `vib lsp` are built on this machine, and all test stages of vib are green. The push waits for the new generators. `vib get` waits for an answer.
+- Step G. The port kind `readTypedDocuments` finds YAML files, checks the files and gives typed values to a controller. The port kind and the output formats of a command wait for their complete test run.
+- Step G. The generator for Helm charts works for every language and runs its complete tests.
+- Step G. An agent builds `e2e-test-runner`, the program that plays all end to end cases.
+- Step G. An agent builds the generators for Go programs.
+- Step G. A signed registry of all forge engines is built and waits for the key pair of Alexandre.
 
 ## Next
 
-- Step 9, forge. Build `forge-ls`, `forge.nvim` and the hook for Claude Code. A hook is a command that Claude Code runs by itself after each edit. Step 9 comes before step 2 since 2026-12-24 and waits for the answers on `forge-ls` and on the tool `check`.
-- Step G, open parts. Build the generator for Helm charts of programs in every language. Give the config loaders of Go, Python and TypeScript the parameter `configFile`, lists and enums. Nothing blocks these two parts.
-- Step G, Go generators. Build the generators for commands, main, port kinds and end to end cases in Go. The Go generators wait for the answers on the layout of Go programs.
-- Step G, speed. The tests of the generator `hexagonal-rust` need 13 to 15 minutes. Measure the time of each test before the next larger change of the generator.
+- Step 9, forge. Build `forge-ls`, `forge.nvim` and the hook for Claude Code. A hook is a command that Claude Code runs by itself after each edit. Step 9 and step 2 run at the same time since 2026-12-25. The design of the forge server for `forge-ls` is ready and waits for an answer.
+- Step G, open parts. Give the config loaders of Go, Python and TypeScript the parameter `configFile`, lists and enums. The change is built and runs its complete tests.
+- Step G, container images. Build the generated container images after the answers on the design.
 - Step G. No test stage compares the generated files of `vib` and `cvgen` with the output of the generators. Add the stage `generated` after the answer on the version of the generators.
 - Correct the section Crates in `CLAUDE.md` of this workspace, because the section does not name `controllers.yaml`.
-- Step 2, vib core. Step 2 starts after step 9 and after the answers on vib core. Build types, namespaces, validation, resolvers, render, `check`, `get`, `grep` and the output formats yaml, json, name and table. Correct the six examples and test each example.
+- Step 2, vib core. Build `vib get`, a second namespace and the output formats yaml, json, name and table. Correct the six examples and test each example.
 - Step 3, vib files. Build ScriptSet, FileSet, DocSet, CronJob, the record, the guardrails, read-only copies, the provenance line, `diff` and `apply`. Write one test per guardrail in a temporary home directory.
 - Step 4, vib sync. Build `backup`, `sync`, the signature check, the secret scan, Repository, Workspace, `list`, `describe` and the public Claude skill.
 - Step 5, vib setup. Build `install.sh` with a sha256 check and a terminal UI in ratatui. Reuse the plan, confirm and run flow of github-cleaner.
-- Step 6, language server of vib. Build the language server of vib and `vib.nvim` with the generator `lsp-rust`. Build the port kind that reads the output of a program first, because the language server needs the output of shellcheck.
+- Step 6, language server of vib. Build the language server of vib and `vib.nvim` with the generator `lsp-rust`. The port kind `readProgramOutput` reads the output of shellcheck for the language server and is built on this machine.
 - Step 7, CV tool. Build `cvgen` with its language server and `cvgen.nvim`. Step 7 comes after vib. The generators for the step exist.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
 - Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10.
@@ -32,13 +36,15 @@ Every step below names its number in the build order.
 
 Questions that block work:
 
-- Step 9. How does `forge-ls` ask forge for the mistakes in a file? One forge that keeps running answers fast and needs a new port kind. A new start of forge for each check is simpler and slower. Seven smaller choices for `forge-ls` wait too.
-- Step 9. May an engine that builds files also offer other tools? The tool `check` of forge-dev names each mistake in a spec file with its line. The tool is built and reviewed, and its push waits for this answer and for six smaller choices.
-- Step G. How does an end to end case test a command that needs a running server? The proposal is a new key that starts the server of the same program first. An agent builds the chosen way after the answer. Newer generators wait for this work and for the release of the tool `check`. The newer generators name the line of each mistake in a spec. A server from the newer generators stops cleanly and refuses a wrong uuid or date.
-- Step 2. How does a controller of vib get the resource files? A new port kind can find the files, check the files and give typed values. The other way is a conversion that a person writes, and every type then exists twice.
-- Step 2. May a schema allow an unquoted number such as `PORT: 8080` for a text? The YAML reader refuses such a value today. Eight smaller choices for vib core wait too.
+- Step G. Create the key pair that signs the registry of engines. The release of the registry waits for the key.
+- Step 2. Which files does `vib get` read, what does its table show, and may a controller return a type of the OpenAPI document?
+- Step 2. May vib ask bash with `bash -n` for grammar mistakes inside a function? A function without `fi` stops the complete profile today.
+- Step 9. Does `forge-ls` share one running forge, or does each question start its own forge? The measurements speak for one forge per question.
+- Step G. What is the form of an end to end case with several steps?
+- Step G. How do the specs declare a container image?
+- Step G. Nine choices for the Go generators wait, for example the name of the driver in a program without Kubernetes.
+- Step 3. What does `vib sync` do without a network, and does `vib apply -f` place the files of its one resource at once? `vib apply` without a file does not exist, and `vib sync` makes the machine equal to the repository.
 - Step G. Which version of `forge-dev-codegen` does this workspace use? forge v0.57.0 asks for a version, and the newest generators need a controller that `vib` and `cvgen` do not have yet. Local commits move four repositories to forge v0.57.0 and wait for this answer.
-- Step G. Where do the files of a generated Go program stand, and who starts its reconcilers? A reconciler is a function that brings the real state closer to the wanted state. Four choices block the Go generators.
 
 Questions that block nothing today:
 
@@ -50,7 +56,6 @@ Questions that block nothing today:
 - May a declared error message repeat a value that the client sent?
 - How long may a generated server finish open requests after a stop signal?
 - May a person choose the name of the variable and of the flag for the address of a generated server?
-- May the spec of a container name the command that starts the program?
 - May a UDP session move to a new address without a new login, and may its end run beside the other sessions?
 - Is the loop with the Go standard library right for a reconciler without Kubernetes?
 - How does the linter of the reconcilers know which label domains belong to different owners?
@@ -68,7 +73,7 @@ Finished work that Alexandre has not confirmed:
 - Step G. The ports of `tui-rust` for terminal screens are on GitHub since 2026-12-25.
 - Step G. The generator `reconciler-go` is on GitHub since 2026-12-25.
 - Step G. The forge skills in version 0.5.0 describe the new layout and are on GitHub since 2026-12-25.
-- Step 9. forge v0.58.0 is released since 2026-12-25. The allow list, the tool `openapi` in every generated engine and the check of `forge.yaml` with line numbers are part of the release.
+- Step 9. forge v0.59.0 is released since 2026-12-25. The allow list, the tool `openapi` in every generated engine and the check of `forge.yaml` with line numbers are part of the release. The tool `lint` of forge-dev names each mistake in seven kinds of spec files with its line.
 - Step 2 preparation is finished. 174 recorded cases hold the output of the Go version of vib.
 
 Approvals for later steps:
@@ -210,3 +215,15 @@ Decisions of Alexandre on 2026-12-25:
 - A test environment has no fixed time limit of 15 minutes, and no new setting replaces the limit.
 - The names of the editor steps in `e2e/cases.yaml` are accepted.
 - The work continues without waiting for Alexandre. Design decisions stay with him and become questions.
+- vib core and `forge-ls` get built at the same time.
+- A text in YAML is a text. vib refuses the unquoted number `PORT: 8080` where a text is expected and asks for quotes.
+- Only the directory of a repository names the namespace of a resource. The key `namespace` in `metadata` is refused.
+- A command declares its output formats and its default format. A default always stands under its own key and is never implied.
+- `forge-ls` asks a running forge through the port kind `callTool`. All `forge-ls` share one forge, and no forge stays open without a user.
+- The key `x-listen-protocol` with `TCP` or `UDP` marks a setting on which a program listens.
+- The key `runArgs` names the start command of a container.
+- Every generated server answers health checks.
+- One program `e2e-test-runner` plays the end to end cases. Custom code is an engine in Go or Rust. Errors get injected at a port, off by default.
+- The commands and tools that report mistakes are named `lint`, never `check`.
+- The driver that starts the reconcilers of a Kubernetes operator is `internal/driver/operatordriver`.
+- Breaking changes are fine in every repository, because nobody else uses the tools yet. No old name and no compatibility code stays.

@@ -18,25 +18,24 @@ name: devtools
 repos:
   - name: vib
     url: git@github.com:alexandremahdhaoui/vib.git
-    languages: [rust]
+    languages:
+      - rust
 
   - name: rust-lsp-common
     url: git@github.com:alexandremahdhaoui/rust-lsp-common.git
-    languages: [rust]
+    languages:
+      - rust
 
   - name: cvgen
     url: git@github.com:alexandremahdhaoui/cvgen.git
-    languages: [rust]
+    languages:
+      - rust
 
   - name: devtools-factory
     url: git@github.com:alexandremahdhaoui/devtools-factory.git
 
   - name: devtools-state
     url: git@github.com:alexandremahdhaoui/devtools-state.git
-
-  - name: forge-dev-codegen
-    url: git@github.com:alexandremahdhaoui/forge-dev-codegen.git
-    languages: [go]
 
 dependencies:
   rust:
@@ -48,9 +47,9 @@ dependencies:
     mockall: "0.15.0"
     ratatui: "0.30.2"
     regex: "1.13.2"
-    rustix: "1.1"
+    rustix: "1.1.7"
     serde: '{ version = "1.0.230", features = ["derive"] }'
-    serde-saphyr: "3.1.0"
+    serde-saphyr: "3.2.0"
     serde_json: "1.0.157"
     sha2: "0.11.3"
     thiserror: "2.0.24"
@@ -59,21 +58,23 @@ toolchain:
   binaries:
     - name: forge
       module: github.com/alexandremahdhaoui/forge/cmd/forge
-      version: v0.50.10
+      version: v0.61.0
     - name: forge-factory
       module: github.com/alexandremahdhaoui/forge-factory/cmd/forge-factory
-      version: v0.51.0
+      version: v0.61.0
     - name: forge-ci
       module: github.com/alexandremahdhaoui/forge-ci/cmd/forge-ci
-      version: v0.50.10
+      version: v0.61.0
 
   image:
     ref: ghcr.io/alexandremahdhaoui/forge
-    version: v0.50.10
+    version: v0.61.0
 
   runtimes:
-    go: { version: "1.26.5" }
-    rust: { version: "1.97.0" }
+    go:
+      version: "1.27.5"
+    rust:
+      version: "1.101.0"
 
 engines:
   - alias: go

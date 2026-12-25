@@ -35,10 +35,8 @@ The pipeline runs `forge config validate` and `forge test-all` in four repositor
 ## Factory
 
 - `devtools-factory/workspace/` holds the source of `forge-factory.yaml`, `forge-ci.yaml`, `CLAUDE.md` and `FOLLOWUP.md`. The workspace root holds copies. Change both in the same edit. The stage `factory` of `devtools-factory` refuses a difference in the two YAML files.
-- `forge-factory sync` writes the root `Cargo.toml`, the root `go.work` and every `.envrc`. Never edit those files by hand.
-- `go.work` lists `forge-dev-codegen`. A generator address that starts with `forge://github.com/alexandremahdhaoui/forge-dev-codegen/` runs the code of the local checkout for that reason.
-- Run `forge-factory sync` with `.forge/bin/forge-factory`. The older version v0.50.10 deletes the requirements in `go.mod` of `forge-dev-codegen`.
-- `go.work` does not list `vib`. Set `GOWORK=off` for every go command in `vib` until the Rust version replaces the Go code.
+- `forge-factory sync` writes the root `Cargo.toml` and every `.envrc`. Never edit those files by hand.
+- Every generator runs from a release of `forge-dev-codegen`, never from a local checkout. An address with a version, such as `forge://github.com/alexandremahdhaoui/forge-dev-codegen/cmd/hexagonal-rust@v0.61.0`, runs that release. An address without a version runs the release of forge that `forge-factory.yaml` declares.
 - `forge-factory sync` reads local checkouts only. `forge clone` needs the GitHub remotes.
 - Every Rust version sits under `dependencies.rust` in `forge-factory.yaml`. A crate writes `NAME.workspace = true`. Ask the user before you add a dependency.
 
@@ -48,22 +46,35 @@ Each tool is one Rust crate at the root of its repository, and the test stage `l
 
 | Directory | Content | Can use |
 |---|---|---|
-| `src/types` | Plain data | No other layer |
-| `src/port` | Traits that an adapter implements | `types` |
-| `src/controller` | Decisions, and the traits that a driver calls | `port` and `types` |
-| `src/adapter` | Code that talks to one outside thing | `port` and `types` |
-| `src/driver` | Code that takes the input | The traits of the controllers and `types` |
+| `src/util` | Pure functions for several layers | No layer |
+| `src/types` | Plain data | `util` |
+| `src/port` | Traits that an adapter implements | `types` and `util` |
+| `src/controller` | Decisions, and the traits that a driver calls | `port`, `types` and `util` |
+| `src/adapter` | Code that talks to one outside thing | `port`, `types` and `util` |
+| `src/driver/cli` | Commands of the tool | The traits of the controllers, `types` and `util` |
+| `src/driver/lsp` | Language server of the tool | The traits of the controllers, `types` and `util` |
 | `src/config` | Loader of the parameters | No layer |
 | `src/bin` | Main, which connects the layers | Every layer |
 
+A person writes the YAML files, the controllers and the functions in `src/util`. Generators write the rest of `src`.
+
+| File | Content |
+|---|---|
+| `controllers.yaml` | Settings, types, controllers with their ports and methods, and errors |
+| `wiring.yaml` | Name of the program |
+| `src/driver/cli/cli.yaml` | Commands and their arguments |
+| `src/driver/lsp/lsp.yaml` | Files that the language server reads |
+| `e2e/cases.yaml` | End to end cases |
+
+- `controllers.yaml` names no command line and no protocol. A command in `cli.yaml` calls one method of a controller, such as `calls: Resource.get`.
 - The stage `layers` runs the engine `layer-check`. The engine compiles four parts of the crate: the types alone, the controllers, the adapters and the drivers. Each part leaves out the layers that it must not know, so a wrong import is a compiler error.
 - The stage `goldenpath` refuses the known ways around the stage `layers`.
-- The generator `hexagonal-rust` writes `src/lib.rs`, the `mod.rs` of each layer, `src/config/mod.rs` and main. The generator `configgen-gen` writes the config loader `src/config/zz_generated_config.rs`. Both generators run from `forge-dev.yaml` and `wiring.yaml` at the root of the repository. Run `forge build` after a change to one of the two files.
+- The generator `hexagonal-rust` writes the types, the ports, the adapters, the traits of the controllers, `src/lib.rs`, the `mod.rs` of each layer and main. The generator `configgen-gen` writes the config loader `src/config/zz_generated_config.rs`. The generator `cli-rust-clap` writes `src/driver/cli`, and `lsp-rust` writes `src/driver/lsp`. Run `forge build` after a change to a YAML file of the table.
 - A dependency that only one layer uses carries `optional = true` in `Cargo.toml`. The feature of the layer lists the dependency, such as `dep:anyhow` in `layer-main`. A feature is a named switch in `Cargo.toml`.
 
 ## Code
 
-- Write no comment. The stage `no-comment` refuses a comment in a Rust file. The Go code of vib v1 keeps its comments until the Rust version replaces it.
+- Write no comment. The stage `no-comment` refuses a comment in a Rust file.
 - A test name is a full sentence.
 - The name of a generated file starts with `zz_generated`, or the first line of the file says `DO NOT EDIT`. The one exception is `docs/schema.md`, which `forge-dev` writes without the name and without the line. Never edit a generated file by hand.
 - A test that writes files uses a temporary home directory.

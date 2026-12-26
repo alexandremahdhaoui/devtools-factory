@@ -13,22 +13,21 @@ The generators and the test runners come from the releases of [forge-dev-codegen
 
 ## Create the workspace
 
-You need Linux, Git, a C compiler and Go 1.26.5 or newer. Install forge and forge-factory first, and check that `$(go env GOPATH)/bin` is in your `PATH`.
+You need Linux, Git, a C compiler and Go 1.26.5 or newer. Install forge-factory first, and check that `$(go env GOPATH)/bin` is in your `PATH`.
 
 ```sh
-go install github.com/alexandremahdhaoui/forge/cmd/forge@latest
 go install github.com/alexandremahdhaoui/forge-factory/cmd/forge-factory@latest
 ```
 
 Then create the workspace from nothing:
 
 ```sh
-forge clone git@github.com:alexandremahdhaoui/devtools-factory.git ~/workspaces/devtools
+forge-factory bootstrap git@github.com:alexandremahdhaoui/devtools-factory.git ~/workspaces/devtools
 ```
 
-`forge clone` also installs the versions of Go, Rust and forge that the workspace uses into `~/workspaces/devtools/.forge/bin`.
+forge-factory also installs the versions of Go, Rust and forge that the workspace uses into `~/workspaces/devtools/.forge/bin`.
 
-`forge clone` reads every repository over SSH and needs an SSH key that GitHub knows. This command makes Git use HTTPS instead:
+forge-factory reads every repository over SSH and needs an SSH key that GitHub knows. This command makes Git use HTTPS instead:
 
 ```sh
 git config --global url."https://github.com/".insteadOf "git@github.com:"

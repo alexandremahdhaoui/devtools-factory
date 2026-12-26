@@ -21,9 +21,6 @@ repos:
   - name: rust-lsp-common
     url: git@github.com:alexandremahdhaoui/rust-lsp-common.git
     ref: main
-  - name: cvgen
-    url: git@github.com:alexandremahdhaoui/cvgen.git
-    ref: main
   - name: devtools-factory
     url: git@github.com:alexandremahdhaoui/devtools-factory.git
     ref: main
@@ -58,13 +55,22 @@ state: ci-state
 targets:
   - alias: check-config
     binary: forge
-    args: [config, validate]
-    in: [vib, rust-lsp-common, cvgen, devtools-factory]
+    args:
+      - config
+      - validate
+    in:
+      - vib
+      - rust-lsp-common
+      - devtools-factory
 
   - alias: test-all
     binary: forge
-    args: [test-all]
-    in: [vib, rust-lsp-common, cvgen, devtools-factory]
+    args:
+      - test-all
+    in:
+      - vib
+      - rust-lsp-common
+      - devtools-factory
 
 stages:
   - name: test

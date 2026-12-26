@@ -30,7 +30,7 @@ PATH="$PWD/.forge/bin:$PATH" forge-ci apply --config forge-ci.yaml --root .
 
 forge-ci starts `forge` and `forge-factory` by name. The `PATH` prefix selects the pinned versions.
 
-The pipeline runs `forge config validate` and `forge test-all` in four repositories. The records stay in `.forge-ci/state`. Never add a git remote to `.forge-ci/state`, because the state engine pushes when a remote exists.
+The pipeline runs `forge config validate` and `forge test-all` in three repositories. The records stay in `.forge-ci/state`. Never add a git remote to `.forge-ci/state`, because the state engine pushes when a remote exists.
 
 ## Factory
 

@@ -26,11 +26,6 @@ repos:
     languages:
       - rust
 
-  - name: cvgen
-    url: git@github.com:alexandremahdhaoui/cvgen.git
-    languages:
-      - rust
-
   - name: devtools-factory
     url: git@github.com:alexandremahdhaoui/devtools-factory.git
 

@@ -11,22 +11,22 @@ Every step below names its number in the build order.
 - Step G. forge v0.61.0 is released with a signed list of all engines and with the generators that vib needs.
 - Step G. The next release of forge is in work. The release holds repairs for generated servers, one transaction around each method, and the severities error, warning and info.
 - Step G. The signature moves into the build job of the pipeline. A complete trial without root rights is in work.
-- Step 9. `forge-ls` handles seven kinds of files on this machine. The push needs a new GitHub repository.
+- Step 9. `forge-ls` handles seven kinds of files on this machine. The new public repository `forge-ls` is approved.
 
 ## Next
 
 - Step 9, forge. Build `forge.nvim` and the hook for Claude Code. A hook is a command that Claude Code runs by itself after each edit.
 - Step G, open parts. Give the config loaders of Go, Python and TypeScript the parameter `configFile`, lists and enums. The new config loaders are built on this machine, and their complete tests run together with the tests of the Helm charts.
 - Step G, container images. Build the generated container images after the answers on the design.
-- Step G. No test stage compares the generated files of `vib` and `cvgen` with the output of the generators. Add the stage `generated` after the answer on the version of the generators.
+- Step G. No test stage compares the generated files of `vib` with the output of the generators. Add the stage `generated` after the answer on the version of the generators.
 - Step 3, vib files. Build ScriptSet, FileSet, DocSet, CronJob, the record, the guardrails, read-only copies, the provenance line, `diff` and `apply`. Write one test per guardrail in a temporary home directory.
 - Step 4, vib sync. Build `backup`, `sync`, the signature check, the secret scan, Repository, Workspace, `list`, `describe` and the public Claude skill.
 - Step 5, vib setup. Build `install.sh` with a sha256 check and a terminal UI in ratatui. The user chooses the profile. After a question vib writes its lines between two marks into `.bashrc` or another chosen file. `vib setup` also shows the present config, checks each value and helps to correct it. `vib uninstall` removes the block and every file that vib placed. Reuse the plan, confirm and run flow of github-cleaner.
 - Step 6, language server of vib. Build the language server of vib and `vib.nvim` with the generator `lsp-rust`. The port kind `readProgramOutput` reads the output of shellcheck for the language server and is built on this machine.
-- Step 7, CV tool. Build `cvgen` with its language server and `cvgen.nvim`. Step 7 comes after vib. The generators for the step exist.
+- Step 7, CV tool. Build the CV tool with its language server and its Neovim plugin outside of this workspace. Step 7 comes after vib. The generators for the step exist.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
 - Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10.
-- Add `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
+- Add `forge-ls`, `vib.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
 - Tests that apply to every vib step: a temporary home directory covers setup, apply, a local edit, a conflict, a profile change, a removed script and an unsigned commit.
 - Test for `vib.nvim`: Neovim refuses `:w` on a managed copy and accepts `:w!`.
 
@@ -34,10 +34,7 @@ Every step below names its number in the build order.
 
 Questions that block work:
 
-- Step G. Which time limits and which limits for open requests and unread events does a generated server have?
-- Step G. May the generated programs use the libraries of OpenTelemetry, and does the key `retention` say how long the platform keeps data?
-- Step G. How does the config of the pipeline name a second signing key for ML-DSA, a signature that is safe against quantum computers?
-- Step 9. May the public repository `forge-ls` get created?
+- Step G. What does a generated server do with a client that opens an event stream and does not read the events? Alexandre wants to understand the root cause before anybody builds a limit.
 
 Questions that block nothing today:
 
@@ -59,7 +56,7 @@ Questions that block nothing today:
 
 Finished work that Alexandre has not confirmed:
 
-- Step 1. The devtools workspace exists with compiling skeletons of `vib`, `rust-lsp-common` and `cvgen`. `vib` and `cvgen` are one crate each since 2026-12-24, and the test stage `layers` keeps the layers apart. Alexandre has not tried the workspace yet.
+- Step 1. The devtools workspace exists with `vib` and `rust-lsp-common`. `vib` is one crate since 2026-12-24, and the test stage `layers` keeps the layers apart. Alexandre has not tried the workspace yet.
 - Step G. The main program without private crates, the config generator and the table of port kinds are on GitHub in `forge-dev-codegen`.
 - Step G. The port kinds for files, programs, git and cron with atomic writes and rollback, the command cell and the strict direction of ports are on GitHub since 2026-12-24.
 - Step G. The end to end cases with their coverage linter are on GitHub since 2026-12-24.
@@ -73,7 +70,7 @@ Finished work that Alexandre has not confirmed:
 
 Approvals for later steps:
 
-- Approve the later GitHub repositories `forge-ls`, `vib.nvim`, `cvgen.nvim` and `forge.nvim` when their step starts.
+- Approve the later GitHub repositories `vib.nvim` and `forge.nvim` when their step starts.
 - Confirm each step in real use before the next step that depends on it starts.
 
 ## Deferred
@@ -81,6 +78,7 @@ Approvals for later steps:
 - Pipeline and version numbers wait until every tool is built. Work happens in the local factory. Open questions are a small factory inside the repository of one tool, versions across several repositories, and `forge-dev-codegen` as a member of the forge-factory workspace.
 - Storage types for vib other than files in a git repository. The storage port allows another type later.
 - Word output of the CV tool in Rust. Word output stays in Python at first and reads the parsed CV from Rust as JSON.
+- `forge@latest`. The command installs an old release until version 1 of forge is released with a number above v1.0.2. The guides of forge name a fixed version until then.
 
 ## Decided
 
@@ -173,7 +171,7 @@ Language servers, 2026-12-23:
 - `lsp.yaml` declares one server. `lsp-rust` reads `lsp.yaml` and writes `zz_generated` files. `lsp-rust` lives in `forge-dev-codegen`.
 - Each Neovim plugin has one generated file named `plugin/zz_generated_NAME.lua`.
 - The language server of vib runs shellcheck on the exact YAML line and completes names from the profile. The language server of vib warns in a managed copy and offers a jump to the source file.
-- The language server of cvgen reports the linter rules while typing and the page count on save. `cvgen` holds no CV text.
+- The language server of the CV tool reports the linter rules while typing and the page count on save. The repository of the CV tool contains no CV text.
 - `forge-ls` reports unknown and missing keys, completes engine URIs and spec fields and runs a stage as a code action.
 
 Specs and generators, decisions of Alexandre on 2026-12-24:
@@ -254,3 +252,16 @@ Decisions of Alexandre on 2026-12-25:
 - The hook for Claude Code lives in the repository `forge-skills`.
 - `forge-ls` supports `forge.yaml` first and leaves out `config/config.yaml`.
 - All reconcilers of a Go program stand in one directory. The Go types of Kubernetes kinds stand in `internal/types/v1alpha1types`, and the definitions of the kinds stand only in the Helm chart.
+
+Decisions of Alexandre on 2026-12-26:
+
+- Every client in `wiring.yaml` needs the key `timeLimit`. The key has no default value. `lint` and the language server report a missing `timeLimit` as an error.
+- The key `openRequests` limits how many requests a generated server works on at the same time.
+- Every generated program writes a log line when a limit or a time limit drops, refuses or ends something.
+- An open event stream of a generated Rust server needs no thread. The controller returns the generated type `Events<T>`.
+- The key `personalData: true` marks a field that contains data about a person.
+- The generated programs use the libraries of OpenTelemetry. The key `retention` says how long the platform keeps the data.
+- One signing key signs the releases. A key for ML-DSA, a signature that is safe against quantum computers, replaces the present key.
+- The public repository `forge-ls` gets created.
+- This public workspace lists only public repositories.
+- The guides of forge name a fixed version, because `forge@latest` waits for version 1.

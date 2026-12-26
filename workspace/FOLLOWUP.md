@@ -7,9 +7,9 @@ Every step below names its number in the build order.
 ## Now
 
 - Step 2, vib core. `vib render`, `vib get`, `vib grep`, `vib lint` and `vib lsp` are written in Rust and are on GitHub since 2026-12-26. All nine test stages are green.
-- Step 2, several repositories. vib reads the list `repositories` from its config and prints the profiles in the order of the list. The code uses the generators of forge v0.62.0.
-- Step 2, plain messages. The next commit of vib gives every message a short text in plain English, and `vib lint` prints an `info` for a name that two profiles define.
-- Step G. forge v0.62.0 is released since 2026-12-26 with repairs for generated servers, one transaction around each method, and the severities error, warning and info.
+- Step 2, several repositories. vib reads the list `repositories` from its config and prints the profiles in the order of the list. The code uses the generators of forge v0.63.0.
+- Step 2, plain messages. Every message of vib is a short text in plain English, and `vib lint` prints an `info` for a name that two profiles define.
+- Step G. forge v0.63.0 is released since 2026-12-26. Generated programs print their messages in plain English, forge names each download with its size, and a method of a language server can read the general parameters of the program.
 - Step G. The signature moves into the build job of the pipeline. A complete trial without root rights is in work.
 - Step 9. `forge-ls` handles seven kinds of files on this machine. The new public repository `forge-ls` is approved.
 

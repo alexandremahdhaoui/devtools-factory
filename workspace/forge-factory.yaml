@@ -53,17 +53,17 @@ toolchain:
   binaries:
     - name: forge
       module: github.com/alexandremahdhaoui/forge/cmd/forge
-      version: v0.61.0
+      version: v0.62.0
     - name: forge-factory
       module: github.com/alexandremahdhaoui/forge-factory/cmd/forge-factory
-      version: v0.61.0
+      version: v0.62.0
     - name: forge-ci
       module: github.com/alexandremahdhaoui/forge-ci/cmd/forge-ci
-      version: v0.61.0
+      version: v0.62.0
 
   image:
     ref: ghcr.io/alexandremahdhaoui/forge
-    version: v0.61.0
+    version: v0.62.0
 
   runtimes:
     go:

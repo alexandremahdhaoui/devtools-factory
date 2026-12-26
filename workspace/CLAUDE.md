@@ -36,7 +36,7 @@ The pipeline runs `forge config validate` and `forge test-all` in three reposito
 
 - `devtools-factory/workspace/` holds the source of `forge-factory.yaml`, `forge-ci.yaml`, `CLAUDE.md` and `FOLLOWUP.md`. The workspace root holds copies. Change both in the same edit. The stage `factory` of `devtools-factory` refuses a difference in the two YAML files.
 - `forge-factory sync` writes the root `Cargo.toml` and every `.envrc`. Never edit those files by hand.
-- Every generator runs from a release of `forge-dev-codegen`, never from a local checkout. An address with a version, such as `forge://github.com/alexandremahdhaoui/forge-dev-codegen/cmd/hexagonal-rust@v0.61.0`, runs that release. An address without a version runs the release of forge that `forge-factory.yaml` declares.
+- Every generator runs from a release of `forge-dev-codegen`, never from a local checkout. An address with a version, such as `forge://github.com/alexandremahdhaoui/forge-dev-codegen/cmd/hexagonal-rust@v0.62.0`, runs that release. An address without a version runs the release of forge that `forge-factory.yaml` declares.
 - `forge-factory sync` reads local checkouts only. `forge clone` needs the GitHub remotes.
 - Every Rust version sits under `dependencies.rust` in `forge-factory.yaml`. A crate writes `NAME.workspace = true`. Ask the user before you add a dependency.
 

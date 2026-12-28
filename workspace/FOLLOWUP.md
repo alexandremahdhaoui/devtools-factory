@@ -7,15 +7,15 @@ Every step below names its number in the build order.
 ## Now
 
 - Step 2, vib core. `vib render`, `vib get`, `vib grep`, `vib lint` and `vib lsp` are written in Rust and are on GitHub since 2026-12-26. All nine test stages are green.
-- Step 2, several repositories. vib reads the list `repositories` from its config and prints the profiles in the order of the list. The code uses the generators of forge v0.63.0.
+- Step 2, several repositories. vib reads the list `repositories` from its config and prints the profiles in the order of the list. The code uses the generators of forge v0.65.0.
 - Step 2, plain messages. Every message of vib is a short text in plain English, and `vib lint` prints an `info` for a name that two profiles define.
-- Step G. forge v0.63.0 is released since 2026-12-26. Generated programs print their messages in plain English, forge names each download with its size, and a method of a language server can read the general parameters of the program.
+- Step G. The workspace uses forge v0.65.0, which is released since 2026-12-26. Generated programs print their messages in plain English, forge names each download with its size, and a method of a language server can read the general parameters of the program.
 - Step G. The signature moves into the build job of the pipeline. A complete trial without root rights is in work.
-- Step 9. `forge-ls` handles seven kinds of files on this machine. The new public repository `forge-ls` is approved.
+- Step 9. The public repository `forge-ls` is on GitHub since 2026-12-28 and handles seven kinds of files.
 
 ## Next
 
-- Step 9, forge. Build `forge.nvim` and the hook for Claude Code. A hook is a command that Claude Code runs by itself after each edit.
+- Step 9, forge. Build `forge.nvim` and the hook for Claude Code after the approval of their repositories. A hook is a command that Claude Code runs by itself after each edit.
 - Step G, open parts. Give the config loaders of Go, Python and TypeScript the parameter `configFile`, lists and enums. The new config loaders are built on this machine, and their complete tests run together with the tests of the Helm charts.
 - Step G, container images. Build the generated container images after the answers on the design.
 - Step G. No test stage compares the generated files of `vib` with the output of the generators. Add the stage `generated` after the answer on the version of the generators.
@@ -26,7 +26,7 @@ Every step below names its number in the build order.
 - Step 7, CV tool. Build the CV tool with its language server and its Neovim plugin outside of this workspace. Step 7 comes after vib. The generators for the step exist.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
 - Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10.
-- Add `forge-ls`, `vib.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
+- Add `vib.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
 - Tests that apply to every vib step: a temporary home directory covers setup, apply, a local edit, a conflict, a profile change, a removed script and an unsigned commit.
 - Test for `vib.nvim`: Neovim refuses `:w` on a managed copy and accepts `:w!`.
 
@@ -70,7 +70,8 @@ Finished work that Alexandre has not confirmed:
 
 Approvals for later steps:
 
-- Approve the later GitHub repositories `vib.nvim` and `forge.nvim` when their step starts.
+- Approve the GitHub repositories for `forge.nvim` and for the hook for Claude Code, because step 9 needs both next.
+- Approve the later GitHub repository `vib.nvim` when its step starts.
 - Confirm each step in real use before the next step that depends on it starts.
 
 ## Deferred

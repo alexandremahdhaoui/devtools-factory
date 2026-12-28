@@ -10,9 +10,9 @@ Every step below names its number in the build order.
 - Step 2, several repositories. vib reads the list `repositories` from its config and prints the profiles in the order of the list. The code uses the generators of forge v0.65.0.
 - Step 2, plain messages. Every message of vib is a short text in plain English, and `vib lint` prints an `info` for a name that two profiles define.
 - Step G. The workspace uses forge v0.65.0, which is released since 2026-12-26. Generated programs print their messages in plain English, forge names each download with its size, and a method of a language server can read the general parameters of the program.
-- Step G. forge v0.66.0 is released since 2026-12-28. The pipeline signs each program in the job that built the program, and no test gets a token.
-- Step G. The next release holds the newest libraries and tools, and a generated database overwrites deleted rows. Every part has a passed review, and the complete test runs are in work.
-- Steps 3 and 4. `vib sync`, `vib diff` and `vib edit` are written and install files. The commands wait for the next release of the generators and for one answer below. `vib sync` does not use git yet, and the plan for commit, fetch and push is written.
+- Step G. forge v0.66.0 is released since 2026-12-28. The job that builds the programs also signs the list of their digests, and no test gets a token.
+- Step G. The next release holds newer libraries and tools, and a generated database overwrites deleted rows. Every part of the next release has a passed review, and the complete test runs are in work.
+- Steps 3 and 4. `vib sync`, `vib diff` and `vib edit` are written, and `vib sync` installs files. The three commands wait for the next release of the generators and for one answer below. `vib sync` does not use git yet, and the plan for commit, fetch and push is written.
 - Step 9. The public repository `forge-ls` is on GitHub since 2026-12-28 and handles seven kinds of files. The pipeline of this workspace also tests `forge-ls`.
 
 ## Next
@@ -39,8 +39,8 @@ Questions that block work:
 - Step G. What does a generated server do with a client that opens an event stream and does not read the events? Alexandre wants to understand the root cause before anybody builds a limit.
 - Step 4. What does `vib sync --namespace NAME` do? The proposal is that the command installs only the files of this one repository.
 - Step 4. How does `vib sync` work with git? The four most important points are the program that looks for secrets, the branch, the address of the repository, and a repository without an address.
-- Step G. Where does a generated server write its metrics when nobody has set an address?
-- Step G. Which names do the settings for the storage of each domain get?
+- Step G. Where does a generated server write its metrics when nobody has set an address, and how is the adapter for the metrics named in `wiring.yaml`?
+- Step G. Does the user choose the kind of storage for each domain, and which names do the settings get? A domain is one topic of the program with its own data.
 
 Questions that block nothing today:
 
@@ -276,5 +276,4 @@ Decisions of Alexandre on 2026-12-26:
 Decisions of Alexandre on 2026-12-28:
 
 - The names `replacesSystemCommand`, `shellProgram`, `readFiles`, `removeOtherManagedFiles`, `editFile`, `owner` and `changes.announce` are accepted for `vib sync` and its generators.
-- The user of a generated program chooses the kind of storage for each domain, for example SQLite. A domain is one topic of the program with its own data.
-- The name of a person stands in an own table. A deletion in this table removes nothing else, and the program still works afterwards.
+- The name of a person stands in an own table. A deletion in the table with the names of persons removes nothing else, and the program still works afterwards.

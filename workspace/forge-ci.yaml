@@ -21,6 +21,9 @@ repos:
   - name: rust-lsp-common
     url: git@github.com:alexandremahdhaoui/rust-lsp-common.git
     ref: main
+  - name: forge-ls
+    url: git@github.com:alexandremahdhaoui/forge-ls.git
+    ref: main
   - name: devtools-factory
     url: git@github.com:alexandremahdhaoui/devtools-factory.git
     ref: main
@@ -43,7 +46,8 @@ engines:
     manager: local
     spec:
       path: .forge-ci/state
-      kinds: [dependency-lock]
+      kinds:
+        - dependency-lock
 
   - alias: all-pass
     type: promotion
@@ -61,6 +65,7 @@ targets:
     in:
       - vib
       - rust-lsp-common
+      - forge-ls
       - devtools-factory
 
   - alias: test-all
@@ -70,6 +75,7 @@ targets:
     in:
       - vib
       - rust-lsp-common
+      - forge-ls
       - devtools-factory
 
 stages:
@@ -78,12 +84,13 @@ stages:
     substages:
       - name: validate-configs
         engine: here
-        manager: local
         sync: true
-        targets: [check-config]
+        targets:
+          - check-config
       - name: test-all
         engine: here
-        manager: local
         sync: true
-        needs: [validate-configs]
-        targets: [test-all]
+        needs:
+          - validate-configs
+        targets:
+          - test-all

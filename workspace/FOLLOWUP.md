@@ -41,7 +41,6 @@ Questions that block work:
 
 - Step G. What does a generated server do with a client that opens an event stream and does not read the events? Alexandre wants to understand the root cause before anybody builds a limit.
 - Step 4. Which names do the new parts of the port kinds for git get? `vib sync` needs seven answers before it can use git.
-- Step G. Where does a generated server write its metrics when nobody has set an address, and how is the adapter for the metrics named in `wiring.yaml`?
 
 Questions that block nothing today:
 
@@ -94,6 +93,7 @@ Approvals for later steps:
 - 2026-12-29. `vib sync --namespace NAME` and `vib diff --namespace NAME` handle only the files of this one repository. Only a sync of the default repository changes `~/.bashrc`. vib stops and explains when a file moved from one repository to another, and a complete `vib sync` moves the file.
 - 2026-12-29. The user of a generated program chooses the kind of storage once for each domain. A domain is one topic of the program with its own data. The key is `storage`, the path has no default, and the flag contains the domain, for example `--hotel-storage`.
 - 2026-12-29. `vib sync` works with git on the branch that is checked out and uses the `address` of the config. A repository without an address gets only its files installed. vib stops and explains after a rewritten history. betterleaks looks for secrets, and the name of this program is a setting.
+- 2026-12-29. A generated server without an address for its metrics writes them as files into the directory `observability`. The name of the adapter in `wiring.yaml` stays the name of the port plus the kind.
 
 Rules for all phases, 2026-12-23:
 

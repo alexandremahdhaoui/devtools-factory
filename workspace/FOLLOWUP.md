@@ -11,8 +11,9 @@ Every step below names its number in the build order.
 - Step 2, plain messages. Every message of vib is a short text in plain English, and `vib lint` prints an `info` for a name that two profiles define.
 - Step G. The workspace uses forge v0.65.0, which is released since 2026-12-26. Generated programs print their messages in plain English, forge names each download with its size, and a method of a language server can read the general parameters of the program.
 - Step G. forge v0.66.0 is released since 2026-12-28. The job that builds the programs also signs the list of their digests, and no test gets a token.
-- Step G. The next release holds newer libraries and tools, and a generated database overwrites deleted rows. Every part of the next release has a passed review, and the complete test runs are in work.
-- Steps 3 and 4. `vib sync`, `vib diff` and `vib edit` are written, and `vib sync` installs files. The three commands wait for the next release of the generators and for one answer below. `vib sync` does not use git yet, and the plan for commit, fetch and push is written.
+- Step G. forge v0.67.0 was released on 2026-12-29. forge and its engines exchange messages of any size, the programs use newer libraries, and a generated database overwrites deleted rows.
+- Step G. The next release adds three git functions for programs in Go. The code of the next release is written, and the tests of the next release have not run yet.
+- Steps 3 and 4. `vib sync`, `vib diff` and `vib edit` are written, and `vib sync` installs files. The three commands wait for the move of vib to forge v0.67.0 and for one answer below. `vib sync` does not use git yet, and the plan for commit, fetch and push is written.
 - Step 9. The public repository `forge-ls` is on GitHub since 2026-12-28 and handles seven kinds of files. The pipeline of this workspace also tests `forge-ls`.
 
 ## Next

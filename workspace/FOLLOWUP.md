@@ -92,7 +92,7 @@ Approvals for later steps:
 - 2026-12-25. Metrics, logs and traces go to GreptimeDB for 30 days. Events go to Parquet files for years, and DuckDB queries them. Each product stands behind an adapter.
 - 2026-12-29. `vib sync --namespace NAME` and `vib diff --namespace NAME` handle only the files of this one repository. Only a sync of the default repository changes `~/.bashrc`. vib stops and explains when a file moved from one repository to another, and a complete `vib sync` moves the file.
 - 2026-12-29. The user of a generated program chooses the kind of storage once for each domain. A domain is one topic of the program with its own data. The key is `storage`, the path has no default, and the flag contains the domain, for example `--hotel-storage`.
-- 2026-12-29. `vib sync` works with git on the branch that is checked out and uses the `address` of the config. A repository without an address gets only its files installed. vib stops and explains after a rewritten history. betterleaks looks for secrets, and the name of this program is a setting.
+- 2026-12-29. `vib sync` works with git on the branch that is checked out and uses the `address` of the config. A repository without an address gets only its files installed. vib stops and explains after a rewritten history. betterleaks looks for secrets as a library inside of vib, so nobody installs a second program.
 - 2026-12-29. A generated server without an address for its metrics writes them as files into the directory `observability`. The name of the adapter in `wiring.yaml` stays the name of the port plus the kind.
 
 Rules for all phases, 2026-12-23:

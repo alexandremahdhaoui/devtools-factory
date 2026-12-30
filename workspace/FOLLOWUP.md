@@ -7,15 +7,15 @@ Every step below names its number in the build order.
 ## Now
 
 - Step 2, vib core. `vib render`, `vib get`, `vib grep`, `vib lint` and `vib lsp` are written in Rust and are on GitHub since 2026-12-26. All nine test stages are green.
-- Step 2, several repositories. vib reads the list `repositories` from its config and prints the profiles in the order of the list. The code uses the generators of forge v0.70.0.
+- Step 2, several repositories. vib reads the list `repositories` from its config and prints the profiles in the order of the list. A repository in this list can have no address, and vib then only installs its files. The code uses the generators of forge v0.72.0.
 - Step 2, plain messages. Every message of vib is a short text in plain English, and `vib lint` prints an `info` for a name that two profiles define.
-- Step G. The workspace uses forge v0.70.0, which was released on 2026-12-29. Since forge v0.65.0, generated programs print their messages in plain English, forge names each download with its size, and a method of a language server can read the general parameters of the program.
+- Step G. The workspace uses forge v0.72.0, which was released on 2026-12-30. Since forge v0.65.0, generated programs print their messages in plain English, forge names each download with its size, and a method of a language server can read the general parameters of the program.
 - Step G. forge v0.66.0 is released since 2026-12-28. The job that builds the programs also signs the list of their digests, and no test gets a token.
 - Step G. forge v0.67.0 was released on 2026-12-29. forge and its engines exchange messages of any size, the programs use newer libraries, and a generated database overwrites deleted rows.
 - Step G. forge v0.68.0 was released on 2026-12-29. forge v0.68.0 adds the port kinds `gitClone`, `gitBuildCommit`, `gitBuildMerge` and `readTypedDocuments` for programs in Go.
 - Step G, security. forge v0.68.0 repairs `gitFetch`, the port kind that fetches commits from a remote repository and verifies their signatures. Before v0.68.0, `gitFetch` could return a commit that nobody had verified, when another `git fetch` moved the branch during the verification. A Rust program that uses `gitFetch` has this security problem when v0.55.0 to v0.67.0 generated the program. A Go program that uses `gitFetch` has this security problem when v0.67.0 generated the program. Please generate each program that uses `gitFetch` again with v0.68.0.
 - Step G. forge v0.69.0 was released on 2026-12-29. forge v0.69.0 adds the port kinds `gitMoveBranch`, `gitPush`, `readCronTable` and `writeCronTable` for programs in Go. From v0.69.0 on, the generators read the words `yes`, `no`, `on` and `off` without quotes as texts, so a boolean setting needs `true` or `false`. forge v0.69.0 shows most syntax mistakes of a YAML file at the line of the mistake, and older versions often named the line before.
-- Steps 3 and 4. `vib sync`, `vib diff` and `vib edit` are written, and `vib sync` installs files. The three commands use the generators of forge v0.70.0, and `vib sync --namespace NAME` installs only the files of one repository. `vib sync` does not use git yet, and the plan for commit, fetch and push is written.
+- Steps 3 and 4. `vib sync`, `vib diff` and `vib edit` are written, and `vib sync` installs files. The three commands use the generators of forge v0.72.0, and `vib sync --namespace NAME` installs only the files of one repository. `vib sync` does not use git yet, and the plan for commit, fetch and push is written.
 - Step 9. The public repository `forge-ls` is on GitHub since 2026-12-28 and handles seven kinds of files. The pipeline of this workspace also tests `forge-ls`.
 
 ## Next

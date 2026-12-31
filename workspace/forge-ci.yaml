@@ -27,6 +27,9 @@ repos:
   - name: forge-ls
     url: git@github.com:alexandremahdhaoui/forge-ls.git
     ref: main
+  - name: forge-nvim
+    url: git@github.com:alexandremahdhaoui/forge.nvim.git
+    ref: main
   - name: devtools-factory
     url: git@github.com:alexandremahdhaoui/devtools-factory.git
     ref: main
@@ -49,8 +52,6 @@ engines:
     manager: local
     spec:
       path: .forge-ci/state
-      kinds:
-        - dependency-lock
 
   - alias: all-pass
     type: promotion
@@ -70,6 +71,7 @@ targets:
       - rust-lsp-common
       - rust-betterleaks
       - forge-ls
+      - forge-nvim
       - devtools-factory
 
   - alias: test-all
@@ -81,6 +83,7 @@ targets:
       - rust-lsp-common
       - rust-betterleaks
       - forge-ls
+      - forge-nvim
       - devtools-factory
 
 stages:

@@ -25,12 +25,14 @@ Run the commands inside one repository. A task is done when `forge test-all` pas
 
 ```sh
 cd ~/workspaces/devtools
-PATH="$PWD/.forge/bin:$PATH" forge-ci apply --config forge-ci.yaml --root .
+export PATH="$PWD/.forge/bin:$PATH"
+forge-factory lock
+forge-ci apply --config forge-ci.yaml --root .
 ```
 
-forge-ci starts `forge` and `forge-factory` by name. The `PATH` prefix selects the pinned versions.
+`forge-factory lock` records the lock files that forge-ci tests. forge-ci starts `forge` and `forge-factory` by name. The line with `PATH` selects the pinned versions.
 
-The pipeline runs `forge config validate` and `forge test-all` in three repositories. The records stay in `.forge-ci/state`. Never add a git remote to `.forge-ci/state`, because the state engine pushes when a remote exists.
+The pipeline runs `forge config validate` and `forge test-all` in every repository that `forge-ci.yaml` lists. The records stay in `.forge-ci/state`. Never add a git remote to `.forge-ci/state`, because the state engine pushes when a remote exists.
 
 ## Factory
 
@@ -42,7 +44,7 @@ The pipeline runs `forge config validate` and `forge test-all` in three reposito
 
 ## Crates
 
-Each tool is one Rust crate at the root of its repository, and the test stage `layers` keeps the layers of the crate apart. The language server of a tool is a part of the same crate. The library `rust-lsp-common` has no layers.
+Each tool is one Rust crate at the root of its repository, and the test stage `layers` keeps the layers of the crate apart. The language server of a tool is a part of the same crate. The libraries `rust-lsp-common` and `rust-betterleaks` have no layers.
 
 | Directory | Content | Can use |
 |---|---|---|

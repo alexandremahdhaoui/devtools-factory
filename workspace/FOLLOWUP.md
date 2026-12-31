@@ -6,41 +6,37 @@ Every step below names its number in the build order.
 
 ## Now
 
-- Step G. forge v0.74.0 was released on 2026-12-31, and this workspace uses forge v0.74.0. forge v0.74.0 brings git for several repositories in one command, error answers in the form of the web standard RFC 9457, and log lines in JSON. A declared error of a generated server can have the optional key `retryAfter`, for example `retryAfter: 1m30s`. The key `retryAfter` tells a client how long the client waits before the next try.
+- Step G, own generators in forge. forge, forge-ci, forge-factory and forge-register move to the generators of `forge-dev-codegen`. Alexandre called this move particularly important on 2026-12-31.
+- Step G. This workspace uses forge v0.75.0. forge v0.75.0 brings the required key `requestTimeLimit` for generated servers in Go and Rust. The key says how long a request may take to arrive completely, for example `30s`, and has no default value. forge-ci v0.75.0 always records the lock files and refuses the entry `dependency-lock`.
+- Step G. forge v0.74.0 was released on 2026-12-31. forge v0.74.0 brings git for several repositories in one command, error answers in the form of the web standard RFC 9457, and log lines in JSON. A declared error of a generated server can have the optional key `retryAfter`, for example `retryAfter: 1m30s`. The key `retryAfter` tells a client how long the client waits before the next try.
 - Step G. forge v0.73.0 was released on 2026-12-31. A generated program now names all missing settings in one message. A generated program refuses to start when its SQLite file holds other tables and lacks a table of the program. forge-ci shows each line of a running stage at once and hides the secrets of the environment in its output and in its records.
-- Steps 2 to 5. The newest version of vib on GitHub is commit 815df06 of 2026-12-31. The commands `render`, `get`, `describe`, `grep`, `lint`, `lsp`, `sync`, `diff`, `edit` and `setup` work, and all nine test stages are green.
+- Steps 2 to 5. The commands `render`, `get`, `describe`, `grep`, `lint`, `lsp`, `sync`, `diff`, `edit`, `setup`, `apply` and `restore` of vib work, and all nine test stages are green.
 - Step 4, start of a shell. `vib sync` checks the shell code and writes one file for each repository. A new shell loads only these files, so a mistake in a YAML file never removes the aliases of a new shell. A changed alias works after the next `vib sync`.
-- Step 4, git in vib. The next version of vib commits, merges and pushes each repository that has an address. The next version also brings `vib apply`, `vib restore`, `vib get all --all-namespaces` and the search for passwords. The next version has passed its reviews and is not on GitHub yet.
+- Step 4, git in vib. vib on GitHub commits, merges and pushes each repository that has an address. `vib apply` saves the resources of a YAML file, and `vib restore` brings back an old commit. `vib get all --all-namespaces` lists the resources of all repositories. vib installs files from Git only when every commit is trusted, and searches the commits for passwords before each commit and each push.
 - Step 4, search for passwords. The public repository `rust-betterleaks` exists since 2026-12-31. The library `rust-betterleaks` compiles betterleaks into vib, so nobody installs a second program.
 - Step G, security of `gitFetch` in released versions. `gitFetch` is the port kind that fetches commits from a remote repository and verifies their signatures. Before v0.68.0, `gitFetch` could return a commit that nobody had verified, when another `git fetch` moved the branch during the verification. A Rust program that uses `gitFetch` has this security problem when v0.55.0 to v0.67.0 generated the program. A Go program that uses `gitFetch` has this security problem when v0.67.0 generated the program. Please generate each program that uses `gitFetch` again with v0.68.0 or a newer version.
 - Step G, security of `gitFetch` in v0.74.0. Up to v0.73.0, `gitFetch` accepts an unsigned commit that the local clone already holds, for example after `git pull`. From v0.74.0 on, `gitFetch` trusts a commit only when a key from the file `allowed_signers` signed the commit and each parent of the commit is trusted too. A signed commit without a change and with the message `Trust HASH` accepts the commit HASH and all commits before HASH. From v0.74.0 on, `gitFetch` with `allowed_signers` also refuses a repository with an unfinished merge or rebase. Please generate each program that uses `gitFetch` again with v0.74.0 or a newer version.
 - Step G. The versions v0.66.0 to v0.72.0 of forge were released from 2026-12-28 to 2026-12-30. The seven versions added the port kinds for git and cron in Go, one choice of storage for each domain, and metrics and traces in generated servers. From v0.69.0 on, the generators read the words `yes`, `no`, `on` and `off` without quotes as texts, so a boolean setting needs `true` or `false`.
 - Step 9. The public repository `forge-ls` is on GitHub since 2026-12-28 and handles seven kinds of files. The pipeline of this workspace also tests `forge-ls`.
+- Step 9. The public repository `forge.nvim` is on GitHub since 2026-12-31. The plugin shows the mistakes of forge files in Neovim. The pipeline also tests `forge.nvim`, and the stage `neovim` needs Neovim 0.12 or newer and the repository `forge-ls` in the same workspace.
 
 ## Next
 
-- Step 4. Publish vib with git.
-- Step G. forge v0.75.0 brings the required key `requestTimeLimit` for generated servers in Go and Rust. The key says how long a request may take to arrive completely, for example `30s`, and has no default value.
-- Step 9, forge. Build `forge.nvim` after the approval of its repository. Build the hook for Claude Code in the repository `forge-skills`. A hook is a command that Claude Code runs by itself after each edit.
-- Step G, container images. Build the generated container images. Signed images wait for the answer on an own signing key.
+- Step 9, forge. Build the hook for Claude Code in the repository `forge-skills`. A hook is a command that Claude Code runs by itself after each edit.
+- Step G, container images. Build the generated container images and sign them with an own key.
 - Step G. No test stage compares the generated files of `vib` with the output of the generators. Add the stage `generated` to `vib`.
 - Step 3, vib files. Build DocSet and CronJob.
 - Step 4, vib sync. Build Repository, Workspace and the public Claude skill.
-- Step 5, vib setup. Build `install.sh` with a sha256 check, the terminal UI of `vib setup` in ratatui, and `vib uninstall`. `vib uninstall` removes the block in the shell file and every file that vib placed. Reuse the plan, confirm and run flow of github-cleaner.
+- Step 5, vib setup. Build `vib uninstall` first and the terminal screen of `vib setup` after it. `vib uninstall` removes the block in the shell file and every file that vib placed, with the same list and question as `vib sync`. The repository of the user stays.
 - Step 6, language server of vib. `vib lsp` already shows the mistakes of `vib lint` in an editor. Add shellcheck, the completion of names, the jump to the source file and the plugin `vib.nvim`.
 - Step 7, CV tool. Build the CV tool with its language server and its Neovim plugin outside of this workspace. Step 7 comes after vib. The generators for the step exist.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
 - Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10. Condition for step 10: a released program of vib comes with the license texts of its Go modules and Rust crates. The constant `LICENSES` of `rust-betterleaks` contains the texts of the Go modules.
-- Add `vib.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
+- Add `vib.nvim` to `forge-factory.yaml` when its step starts.
 - Tests that apply to every vib step: a temporary home directory covers setup, apply, a local edit, a conflict, a profile change, a removed script and an unsigned commit.
 - Test for `vib.nvim`: Neovim refuses `:w` on a managed copy and accepts `:w!`.
 
 ## Waiting on a human
-
-Questions that block work:
-
-- Step G. Do container images get an own signing key? Alexandre decided on 2026-12-25 that one key signs the releases. A manipulated build could hide the text of an image in the signed list of programs, and one shared key would then sign the image too. An own key for images is recommended and costs one more secret on GitHub. No release signs an image before the answer.
-- Step G. What does a generated server do with a client that opens an event stream and does not read the events? The root cause is known, because the server stores the same event once for each client. The recommended answer is one list of events with a size that the author states.
 
 Questions that block nothing today:
 
@@ -74,7 +70,7 @@ Answers that follow from the five rules of 2026-12-30. Alexandre did not decide 
 
 Finished work that Alexandre has not confirmed:
 
-- Steps 2 to 5. vib 815df06 is on GitHub since 2026-12-31. Alexandre has not tried `vib setup` and `vib sync` yet.
+- Steps 2 to 5. vib with git and the search for passwords is on GitHub. The move of a first machine to vib is prepared and tested. Alexandre starts the move and has not tried `vib setup` and `vib sync` yet.
 - Step 1. The devtools workspace exists with `vib` and `rust-lsp-common`. `vib` is one crate since 2026-12-24, and the test stage `layers` keeps the layers apart. Alexandre has not tried the workspace yet.
 - Step G. The main program without private crates, the config generator and the table of port kinds are on GitHub in `forge-dev-codegen`.
 - Step G. The port kinds for files, programs, git and cron with atomic writes and rollback, the command cell and the strict direction of ports are on GitHub since 2026-12-24.
@@ -89,8 +85,6 @@ Finished work that Alexandre has not confirmed:
 
 Approvals for later steps:
 
-- Approve the public GitHub repository `forge.nvim`, because step 9 needs the repository next.
-- Approve the later GitHub repository `vib.nvim` when its step starts.
 - Confirm each step in real use before the next step that depends on it starts.
 
 ## Deferred
@@ -111,11 +105,16 @@ Approvals for later steps:
 - 2026-12-31. The name `secretNames` is accepted. Each engine of forge-ci answers this list with the names of environment variables that hold its passwords and tokens, for example `FORGE_CI_GITHUB_TOKEN`. forge-ci hides the values of these variables.
 - 2026-12-31. The name `requests.timeLimit` is accepted. This optional key in `forge-register.yaml` says how long forge-register waits for one answer of a server, for example `30s`.
 - 2026-12-31. The name `requests.maxConsecutiveFailures` is accepted. This optional key in `forge-register.yaml` says after how many requests in a row without an answer forge-register stops asking a server, for example `3`.
+- 2026-12-31. vib has no `install.sh`. A user downloads one program and starts `vib setup`. The setup and the removal are parts of this program.
+- 2026-12-31. `vib setup` without flags opens a screen in the terminal. The same setup works with flags for a script. Without a terminal, vib names each missing flag and stops.
+- 2026-12-31. `vib.nvim` and `forge.nvim` are approved as public repositories.
+- 2026-12-31. A generated server stores each event of an event stream once in one list for all clients. The author states the size of the list with the key `keptEvents` in `wiring.yaml`, for example `keptEvents: 8MB`. A client that reads too slowly gets the event `reset` and reads the current state again.
+- 2026-12-31. Container images get an own signing key. The key for the releases never signs an image.
 
 Rules for all phases, 2026-12-23:
 
 - All research and all building work runs in subagents. Independent parts run in parallel. Every subagent runs on the newest Opus model. Set model opus on every Agent call.
-- vib, its installer, its terminal UI and every language server are written in Rust. No agent compares languages for them or recommends Go, Python or Lua.
+- vib, its terminal UI and every language server are written in Rust. No agent compares languages for them or recommends Go, Python or Lua.
 - Generators are written in Go.
 - Each `.nvim` repository is pure Lua and as small as possible.
 - Work on vib happens on main. No feature branch.

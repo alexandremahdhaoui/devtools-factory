@@ -34,6 +34,9 @@ repos:
   - name: forge-ls
     url: git@github.com:alexandremahdhaoui/forge-ls.git
 
+  - name: forge-nvim
+    url: git@github.com:alexandremahdhaoui/forge.nvim.git
+
   - name: devtools-factory
     url: git@github.com:alexandremahdhaoui/devtools-factory.git
 
@@ -62,17 +65,17 @@ toolchain:
   binaries:
     - name: forge
       module: github.com/alexandremahdhaoui/forge/cmd/forge
-      version: v0.74.0
+      version: v0.75.0
     - name: forge-factory
       module: github.com/alexandremahdhaoui/forge-factory/cmd/forge-factory
-      version: v0.74.0
+      version: v0.75.0
     - name: forge-ci
       module: github.com/alexandremahdhaoui/forge-ci/cmd/forge-ci
-      version: v0.74.0
+      version: v0.75.0
 
   image:
     ref: ghcr.io/alexandremahdhaoui/forge
-    version: v0.74.0
+    version: v0.75.0
 
   runtimes:
     go:

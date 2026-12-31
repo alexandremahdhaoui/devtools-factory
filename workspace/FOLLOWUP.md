@@ -6,31 +6,31 @@ Every step below names its number in the build order.
 
 ## Now
 
-- Step 2, vib core. `vib render`, `vib get`, `vib grep`, `vib lint` and `vib lsp` are written in Rust and are on GitHub since 2026-12-26. All nine test stages are green.
-- Step 2, several repositories. vib reads the list `repositories` from its config and prints the profiles in the order of the list. A repository in this list can have no address, and vib then only installs its files. The code uses the generators of forge v0.72.0.
-- Step 2, plain messages. Every message of vib is a short text in plain English, and `vib lint` prints an `info` for a name that two profiles define.
-- Step G. The workspace uses forge v0.72.0, which was released on 2026-12-30. Since forge v0.65.0, generated programs print their messages in plain English, forge names each download with its size, and a method of a language server can read the general parameters of the program.
-- Step G. forge v0.66.0 is released since 2026-12-28. The job that builds the programs also signs the list of their digests, and no test gets a token.
-- Step G. forge v0.67.0 was released on 2026-12-29. forge and its engines exchange messages of any size, the programs use newer libraries, and a generated database overwrites deleted rows.
-- Step G. forge v0.68.0 was released on 2026-12-29. forge v0.68.0 adds the port kinds `gitClone`, `gitBuildCommit`, `gitBuildMerge` and `readTypedDocuments` for programs in Go.
-- Step G, security. forge v0.68.0 repairs `gitFetch`, the port kind that fetches commits from a remote repository and verifies their signatures. Before v0.68.0, `gitFetch` could return a commit that nobody had verified, when another `git fetch` moved the branch during the verification. A Rust program that uses `gitFetch` has this security problem when v0.55.0 to v0.67.0 generated the program. A Go program that uses `gitFetch` has this security problem when v0.67.0 generated the program. Please generate each program that uses `gitFetch` again with v0.68.0.
-- Step G. forge v0.69.0 was released on 2026-12-29. forge v0.69.0 adds the port kinds `gitMoveBranch`, `gitPush`, `readCronTable` and `writeCronTable` for programs in Go. From v0.69.0 on, the generators read the words `yes`, `no`, `on` and `off` without quotes as texts, so a boolean setting needs `true` or `false`. forge v0.69.0 shows most syntax mistakes of a YAML file at the line of the mistake, and older versions often named the line before.
-- Steps 3 and 4. `vib sync`, `vib diff` and `vib edit` are written, and `vib sync` installs files. The three commands use the generators of forge v0.72.0, and `vib sync --namespace NAME` installs only the files of one repository. `vib sync` does not use git yet, and the plan for commit, fetch and push is written.
+- Step G. forge v0.74.0 was released on 2026-12-31, and this workspace uses forge v0.74.0. forge v0.74.0 brings git for several repositories in one command, error answers in the form of the web standard RFC 9457, and log lines in JSON. A declared error of a generated server can have the optional key `retryAfter`, for example `retryAfter: 1m30s`. The key `retryAfter` tells a client how long the client waits before the next try.
+- Step G. forge v0.73.0 was released on 2026-12-31. A generated program now names all missing settings in one message. A generated program refuses to start when its SQLite file holds other tables and lacks a table of the program. forge-ci shows each line of a running stage at once and hides the secrets of the environment in its output and in its records.
+- Steps 2 to 5. The newest version of vib on GitHub is commit 815df06 of 2026-12-31. The commands `render`, `get`, `describe`, `grep`, `lint`, `lsp`, `sync`, `diff`, `edit` and `setup` work, and all nine test stages are green.
+- Step 4, start of a shell. `vib sync` checks the shell code and writes one file for each repository. A new shell loads only these files, so a mistake in a YAML file never removes the aliases of a new shell. A changed alias works after the next `vib sync`.
+- Step 4, git in vib. The next version of vib commits, merges and pushes each repository that has an address. The next version also brings `vib apply`, `vib restore`, `vib get all --all-namespaces` and the search for passwords. The next version has passed its reviews and is not on GitHub yet.
+- Step 4, search for passwords. The public repository `rust-betterleaks` exists since 2026-12-31. The library `rust-betterleaks` compiles betterleaks into vib, so nobody installs a second program.
+- Step G, security of `gitFetch` in released versions. `gitFetch` is the port kind that fetches commits from a remote repository and verifies their signatures. Before v0.68.0, `gitFetch` could return a commit that nobody had verified, when another `git fetch` moved the branch during the verification. A Rust program that uses `gitFetch` has this security problem when v0.55.0 to v0.67.0 generated the program. A Go program that uses `gitFetch` has this security problem when v0.67.0 generated the program. Please generate each program that uses `gitFetch` again with v0.68.0 or a newer version.
+- Step G, security of `gitFetch` in v0.74.0. Up to v0.73.0, `gitFetch` accepts an unsigned commit that the local clone already holds, for example after `git pull`. From v0.74.0 on, `gitFetch` trusts a commit only when a key from the file `allowed_signers` signed the commit and each parent of the commit is trusted too. A signed commit without a change and with the message `Trust HASH` accepts the commit HASH and all commits before HASH. From v0.74.0 on, `gitFetch` with `allowed_signers` also refuses a repository with an unfinished merge or rebase. Please generate each program that uses `gitFetch` again with v0.74.0 or a newer version.
+- Step G. The versions v0.66.0 to v0.72.0 of forge were released from 2026-12-28 to 2026-12-30. The seven versions added the port kinds for git and cron in Go, one choice of storage for each domain, and metrics and traces in generated servers. From v0.69.0 on, the generators read the words `yes`, `no`, `on` and `off` without quotes as texts, so a boolean setting needs `true` or `false`.
 - Step 9. The public repository `forge-ls` is on GitHub since 2026-12-28 and handles seven kinds of files. The pipeline of this workspace also tests `forge-ls`.
 
 ## Next
 
-- Step 9, forge. Build `forge.nvim` and the hook for Claude Code after the approval of their repositories. A hook is a command that Claude Code runs by itself after each edit.
-- Step G, open parts. Give the config loaders of Go, Python and TypeScript the parameter `configFile`, lists and enums. The new config loaders are built on this machine, and their complete tests run together with the tests of the Helm charts.
-- Step G, container images. Build the generated container images after the answers on the design.
-- Step G. No test stage compares the generated files of `vib` with the output of the generators. Add the stage `generated` after the answer on the version of the generators.
-- Step 3, vib files. Build ScriptSet, FileSet, DocSet, CronJob, the record, the guardrails, read-only copies, the provenance line, `diff` and `apply`. Write one test per guardrail in a temporary home directory.
-- Step 4, vib sync. Build `backup`, `sync`, the signature check, the secret scan, Repository, Workspace, `list`, `describe` and the public Claude skill.
-- Step 5, vib setup. Build `install.sh` with a sha256 check and a terminal UI in ratatui. The user chooses the profile. After a question vib writes its lines between two marks into `.bashrc` or another chosen file. `vib setup` also shows the present config, checks each value and helps to correct it. `vib uninstall` removes the block and every file that vib placed. Reuse the plan, confirm and run flow of github-cleaner.
-- Step 6, language server of vib. Build the language server of vib and `vib.nvim` with the generator `lsp-rust`. The port kind `readProgramOutput` reads the output of shellcheck for the language server and is built on this machine.
+- Step 4. Publish vib with git.
+- Step G. forge v0.75.0 brings the required key `requestTimeLimit` for generated servers in Go and Rust. The key says how long a request may take to arrive completely, for example `30s`, and has no default value.
+- Step 9, forge. Build `forge.nvim` after the approval of its repository. Build the hook for Claude Code in the repository `forge-skills`. A hook is a command that Claude Code runs by itself after each edit.
+- Step G, container images. Build the generated container images. Signed images wait for the answer on an own signing key.
+- Step G. No test stage compares the generated files of `vib` with the output of the generators. Add the stage `generated` to `vib`.
+- Step 3, vib files. Build DocSet and CronJob.
+- Step 4, vib sync. Build Repository, Workspace and the public Claude skill.
+- Step 5, vib setup. Build `install.sh` with a sha256 check, the terminal UI of `vib setup` in ratatui, and `vib uninstall`. `vib uninstall` removes the block in the shell file and every file that vib placed. Reuse the plan, confirm and run flow of github-cleaner.
+- Step 6, language server of vib. `vib lsp` already shows the mistakes of `vib lint` in an editor. Add shellcheck, the completion of names, the jump to the source file and the plugin `vib.nvim`.
 - Step 7, CV tool. Build the CV tool with its language server and its Neovim plugin outside of this workspace. Step 7 comes after vib. The generators for the step exist.
 - Step 8 happens outside this workspace. Steps 7 and 8 do not depend on each other.
-- Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10.
+- Step 10, release v2.0.0 of vib through forge. Add a build stage and a release stage to the pipeline before step 10. Condition for step 10: a released program of vib comes with the license texts of its Go modules and Rust crates. The constant `LICENSES` of `rust-betterleaks` contains the texts of the Go modules.
 - Add `vib.nvim` and `forge.nvim` to `forge-factory.yaml` when their step starts.
 - Tests that apply to every vib step: a temporary home directory covers setup, apply, a local edit, a conflict, a profile change, a removed script and an unsigned commit.
 - Test for `vib.nvim`: Neovim refuses `:w` on a managed copy and accepts `:w!`.
@@ -39,29 +39,42 @@ Every step below names its number in the build order.
 
 Questions that block work:
 
-- Step G. What does a generated server do with a client that opens an event stream and does not read the events? Alexandre wants to understand the root cause before anybody builds a limit.
-- Step 4. Which names do the new parts of the port kinds for git get? `vib sync` needs seven answers before it can use git.
+- Step G. Do container images get an own signing key? Alexandre decided on 2026-12-25 that one key signs the releases. A manipulated build could hide the text of an image in the signed list of programs, and one shared key would then sign the image too. An own key for images is recommended and costs one more secret on GitHub. No release signs an image before the answer.
+- Step G. What does a generated server do with a client that opens an event stream and does not read the events? The root cause is known, because the server stores the same event once for each client. The recommended answer is one list of events with a size that the author states.
 
 Questions that block nothing today:
 
-- Does a language server refuse a relative path in a finding, or does the server complete the path?
-- How long may an editor wait for an engine that does not answer?
-- May a person add a file with small conversions in `src/types`?
-- May a declared error message repeat a value that the client sent?
-- How long may a generated server finish open requests after a stop signal?
-- May a UDP session move to a new address without a new login, and may its end run beside the other sessions?
-- Is the loop with the Go standard library right for a reconciler without Kubernetes?
-- How does the linter of the reconcilers know which label domains belong to different owners?
-- May a generated config key drop a word that stands twice, as in `entry_verifier_secret_secret`?
-- Do ten new refusals of the YAML readers stay, for example for an unknown tag?
-- May an unquoted number be the name of an entry in a YAML map, as in `8080: {}`?
-- How does an engine declare an own command, such as `e2e-test-runner explain CASE`?
-- May an end to end case expect an empty output, and may a case use a short flag such as `-o`?
-- Does a tool choose the time limit and the largest answer of the port kind `readProgramOutput`, and may a controller give the program an input text?
-- Six choices for the tool `lint` of forge are open. The first three are the place of a mistake in `controllers.yaml`, the way of the `forge-lint` findings to the editor, and documents for `forge-factory.yaml` and `forge-ci.yaml`. The other three are the part of a document for a file such as `wiring.yaml`, the answer for a generated file that somebody changed, and the line of a mistake in a proto file.
+- May a UDP session move to a new address without a new login? A new login is recommended, because a stolen session number is then useless.
+- Who may read the files that vib installs? The recommended answer is only the owner of the files.
+
+Answers that follow from the five rules of 2026-12-30. Alexandre did not decide these answers, and each answer is open for an objection of Alexandre:
+
+- A language server refuses a relative path in a finding and names the method.
+- The time limits for the start of an engine are built in, listed in a file and changeable.
+- A person may add a file with small conversions in `src/types`.
+- A declared error message may repeat a value that the client sent. The generator refuses a secret and a personal value in the message.
+- The author of a server states how long the server finishes open requests after a stop signal.
+- The end of a UDP session runs beside the other sessions.
+- A reconciler without Kubernetes uses a loop with the Go standard library.
+- The linter of the reconcilers knows the owners of label domains from the public list in `golang.org/x/net/publicsuffix`.
+- A generated config key never repeats a word, so `entry_verifier_secret_secret` gets a shorter name.
+- The ten new refusals of the YAML readers stay, for example for an unknown tag.
+- An unquoted number as the name of an entry in a YAML map is refused, as in `8080: {}`.
+- An engine declares an own command in `cli.yaml`, such as `e2e-test-runner explain CASE`.
+- An end to end case writes `stdout: ""` for an empty output and may use a short flag such as `-o`.
+- The port kind `readProgramOutput` requires `timeLimit`. The largest answer is built in, and a controller may give the program an input text.
+- `forge-lint` gets an own tool that answers its findings as data for the editor.
+- `forge-factory.yaml` and `forge-ci.yaml` get OpenAPI documents.
+- A fixed name connects a file such as `wiring.yaml` with its part of a document.
+- `lint` reports a generated file that somebody changed as an `error`.
+- A mistake in a proto file gets an own field for its line.
+- Only the flag `--force` continues beside a broken part, and no environment variable does the same. The output names each part that vib left out.
+- vib stops at an installed file that somebody edited. The flag `--force` overwrites the file and prints the lost lines.
+- Every commit needs the signature of a known key. A signed commit with the message `Trust HASH` accepts an older history. Derived on 2026-12-31.
 
 Finished work that Alexandre has not confirmed:
 
+- Steps 2 to 5. vib 815df06 is on GitHub since 2026-12-31. Alexandre has not tried `vib setup` and `vib sync` yet.
 - Step 1. The devtools workspace exists with `vib` and `rust-lsp-common`. `vib` is one crate since 2026-12-24, and the test stage `layers` keeps the layers apart. Alexandre has not tried the workspace yet.
 - Step G. The main program without private crates, the config generator and the table of port kinds are on GitHub in `forge-dev-codegen`.
 - Step G. The port kinds for files, programs, git and cron with atomic writes and rollback, the command cell and the strict direction of ports are on GitHub since 2026-12-24.
@@ -76,7 +89,7 @@ Finished work that Alexandre has not confirmed:
 
 Approvals for later steps:
 
-- Approve the GitHub repositories for `forge.nvim` and for the hook for Claude Code, because step 9 needs both next.
+- Approve the public GitHub repository `forge.nvim`, because step 9 needs the repository next.
 - Approve the later GitHub repository `vib.nvim` when its step starts.
 - Confirm each step in real use before the next step that depends on it starts.
 
@@ -92,8 +105,12 @@ Approvals for later steps:
 - 2026-12-25. Metrics, logs and traces go to GreptimeDB for 30 days. Events go to Parquet files for years, and DuckDB queries them. Each product stands behind an adapter.
 - 2026-12-29. `vib sync --namespace NAME` and `vib diff --namespace NAME` handle only the files of this one repository. Only a sync of the default repository changes `~/.bashrc`. vib stops and explains when a file moved from one repository to another, and a complete `vib sync` moves the file.
 - 2026-12-29. The user of a generated program chooses the kind of storage once for each domain. A domain is one topic of the program with its own data. The key is `storage`, the path has no default, and the flag contains the domain, for example `--hotel-storage`.
-- 2026-12-29. `vib sync` works with git on the branch that is checked out and uses the `address` of the config. A repository without an address gets only its files installed. vib stops and explains after a rewritten history. betterleaks looks for secrets as a library inside of vib, so nobody installs a second program.
+- 2026-12-29. `vib sync` works with git on the branch that is checked out and uses the `address` of the config. A repository without an address gets only its files installed. vib stops and explains after a rewritten history.
 - 2026-12-29. A generated server without an address for its metrics writes them as files into the directory `observability`. The name of the adapter in `wiring.yaml` stays the name of the port plus the kind.
+- 2026-12-31. The name `requestTimeLimit` is accepted.
+- 2026-12-31. The name `secretNames` is accepted. Each engine of forge-ci answers this list with the names of environment variables that hold its passwords and tokens, for example `FORGE_CI_GITHUB_TOKEN`. forge-ci hides the values of these variables.
+- 2026-12-31. The name `requests.timeLimit` is accepted. This optional key in `forge-register.yaml` says how long forge-register waits for one answer of a server, for example `30s`.
+- 2026-12-31. The name `requests.maxConsecutiveFailures` is accepted. This optional key in `forge-register.yaml` says after how many requests in a row without an answer forge-register stops asking a server, for example `3`.
 
 Rules for all phases, 2026-12-23:
 
@@ -102,16 +119,16 @@ Rules for all phases, 2026-12-23:
 - Generators are written in Go.
 - Each `.nvim` repository is pure Lua and as small as possible.
 - Work on vib happens on main. No feature branch.
-- Stop and ask Alexandre at every design choice. Present each design with mermaid diagrams before building.
-- Ask Alexandre before a push to GitHub and before a new GitHub repository. The decision of 2026-12-25 on pushes replaces the part on pushes, and a new repository still needs a yes.
+- Alexandre decides the important design questions. The five rules of 2026-12-30 answer the small questions. Present each new design with mermaid diagrams before building. Changed on 2026-12-30.
+- Ask Alexandre before a new GitHub repository.
 - A plan covers every open request of Alexandre and never only the newest one.
 
 Workspace, 2026-12-23:
 
 - The workspace is `~/workspaces/devtools`.
-- `devtools-factory`, `devtools-state` and `rust-lsp-common` are public repositories.
+- `devtools-factory`, `devtools-state`, `rust-lsp-common` and `rust-betterleaks` are public repositories.
 - Each tool becomes one Rust crate with one directory per layer. A test stage compiles four parts of the crate, so a wrong import between layers is a compiler error. Neovim runs the same check on save.
-- The workspace uses the released forge-factory. The decision of 2026-12-25 on the version of the generators replaces the local checkout.
+- The workspace uses the released forge-factory.
 - Adapter ports go into controllers. Controller ports go into drivers. Every layer can use the types. A driver never sees an adapter port. Decided on 2026-12-24.
 - Every port kind is named as an action, such as `readClock` and `writeFile`.
 - vib refuses a mistake in a YAML file and explains the fix. Breaking changes of vib are welcome.
@@ -135,18 +152,17 @@ Specs and generators, decisions of Alexandre on 2026-12-23:
 - Every key in a YAML spec generates code. An informational key is forbidden, because text that generates nothing drifts away from the code.
 - A parameter is declared once in the spec. The flag, the environment variable and the config file entry of the parameter are generated.
 - No catch-all parameter for isolation or testing exists. Each outside dependency, such as the home directory, gets an ordinary parameter that users can use too.
-- A command declares its ports and fills a list of changes. Generated code shows the changes, asks for confirmation and performs the changes with atomic writes and rollback. Decisions, such as the comparison of two files, stay in handwritten Rust. The decision of 2026-12-24 on `controllers.yaml` moves the ports from the command to the controller.
+- A controller declares its ports in `controllers.yaml` and fills a list of changes. Generated code shows the changes, asks for confirmation and performs the changes with atomic writes and rollback. Decisions, such as the comparison of two files, stay in handwritten Rust. Changed on 2026-12-24.
 - End to end cases are declared in YAML. A linter requires a case for every command, every parameter, every declared error and every declared change.
-- The generators are complete before vib core starts. `rust-lsp-common` waits for the generator design.
 - The allowed keys of a YAML file exist in one schema. The command line and the language server both use that schema.
 
 vib design, 2026-12-23:
 
 - vib is built before the CV language server.
 - The Rust version of vib is v2.0.0. The last Go release is v1.0.0. The API group is `vib.amahdha.com`.
-- The Rust version keeps the resource model and the command names. The Rust version does not copy the Go behavior.
-- `~/.config/vib/config.yaml` holds what differs per machine: namespaces, profile and signature check. vib refuses a missing setting by name.
-- `~/.local/share/vib/NAME/` holds one git repository per namespace with `config.yaml`, `resources/`, `scripts/`, `files/` and `docs/`.
+- The Rust version keeps the resource model. The Rust version does not copy the Go behavior.
+- `~/.config/vib/config.yaml` holds only what cannot stand in a repository, for example the address of each repository and its profile. vib refuses a missing setting by name. Changed on 2026-12-25.
+- `~/.local/share/vib/NAME/` holds one git repository per namespace with `resources/`, `scripts/`, `files/` and `docs/`. The shared settings stand in the spec of the `Profile`. Changed on 2026-12-25.
 - A profile is named after a machine type, for example linux or wsl. vib refuses by name a profile that names a missing set.
 - Resource kinds are ExpressionSet, Resolver, Profile, ScriptSet, FileSet, DocSet, CronJob, Repository and Workspace.
 - CronJob installs a cron job.
@@ -155,9 +171,9 @@ vib design, 2026-12-23:
 - FileSet places files at the same path under the home directory. DocSet is a directory of notes that vib never copies to the home directory.
 - Repository is a git repository that vib clones when missing and never changes afterwards. Workspace is a factory that vib hands to `forge clone`.
 - vib refuses a set whose name equals a resource kind. `vib get notes todo.md` works for a DocSet named notes.
-- Commands are `setup`, `diff`, `apply`, `backup`, `sync`, `render`, `lint`, `create`, `get`, `list`, `describe`, `edit`, `delete` and `grep`.
+- Commands are `setup`, `uninstall`, `sync`, `diff`, `apply`, `restore`, `edit`, `render`, `get`, `describe`, `grep`, `lint` and `lsp`. `vib get` does the work of `list`. The commands `backup`, `create` and `delete` from the list of 2026-12-23 are not built.
 - `vib diff` prints the changed lines exactly like `git diff` with colors. A parameter gives structured JSON output.
-- Push on sync and the check of commit signatures are choices in `vib setup`. `vib setup` recommends the signature check.
+- Push on sync is a choice of the user. The check of commit signatures is on by default. Changed on 2026-12-30.
 - Every kind has its own validation in the crate `vib`. `vib lint`, `vib apply`, the storage layer and the language server of vib call the same code.
 - The Claude skill is public and lives in the vib repository. The vib repository is also a Claude Code plugin marketplace. The skill has at most 25 lines and names no private script. A test runs every command that the skill names.
 
@@ -171,8 +187,8 @@ vib guardrails for managed files, 2026-12-23:
 - vib checks the whole plan first, takes a lock, writes a temporary file and renames the file into place.
 - vib refuses by name a profile in which two resources claim one path.
 - vib refuses a script name that hides a system command unless the YAML declares it.
-- vib applies only commits signed by a key in the local allowed signers file when the signature check is on. The choice and the keys stay local.
-- vib scans for secrets before each commit and each push. A missing scanner stops the command.
+- vib applies only commits signed by a key in the local file `allowed_signers`. Only the setting `insecureSkipSignatureVerify` turns the check off. The setting and the keys stay local. Changed on 2026-12-30.
+- vib searches for passwords and keys before each commit and each push. The search is a part of the program, so no scanner can be missing. Changed on 2026-12-30.
 - A copy has mode 0444 and a script has mode 0555. A FileSet declares `writable: true` for a file that a program writes itself.
 - Each copy carries one provenance line that names its source and the command `vib edit`. Each FileSet and ScriptSet declares the comment syntax or `none`.
 
@@ -207,7 +223,6 @@ Language servers and forge, decisions of Alexandre on 2026-12-24:
 
 - The design of the language server base is approved. The form of `lsp.yaml` is approved too.
 - OpenAPI is the only format for a schema. Every engine returns its own OpenAPI document. An unknown key is always refused.
-- `forge-ls` gets built directly after the generator `lsp-rust` and before vib core.
 - Claude Code uses a hook after each edit, so a subagent sees a mistake at once.
 - forge starts only engines and repositories on an allow list. Everything below github.com/alexandremahdhaoui is allowed by default.
 - Go programs get the same generators as Rust programs. A command and its tool for agents come from one declaration.
@@ -220,13 +235,13 @@ Decisions of Alexandre on 2026-12-25:
 - The stage lint only reports and never changes a file. Formatting belongs to `forge build`.
 - A test environment has no fixed time limit of 15 minutes, and no new setting replaces the limit.
 - The names of the editor steps in `e2e/cases.yaml` are accepted.
-- The work continues without waiting for Alexandre. Design decisions stay with him and become questions.
+- The work continues without waiting for Alexandre. Important design decisions stay with Alexandre and become questions.
 - vib core and `forge-ls` get built at the same time.
 - A text in YAML is a text. vib refuses the unquoted number `PORT: 8080` where a text is expected and asks for quotes.
 - Only the directory of a repository names the namespace of a resource. The key `namespace` in `metadata` is refused.
 - A command declares its output formats and its default format. A default always stands under its own key and is never implied.
 - `forge-ls` starts a new forge for each question through the port kind `callTool`, and forge ends after the answer. No shared forge gets built.
-- This workspace names a released version of `forge-dev-codegen`. The decision replaces the local checkout of 2026-12-23.
+- This workspace names a released version of `forge-dev-codegen`, so every machine builds the same vib.
 - vib reads every repository in the list `repositories` of its config. Each entry names its own profile, and a profile uses only the sets of its own repository. When two profiles define the same name, the last one wins and `vib lint` prints an `info`. The key `defaultNamespace` names the repository for commands without `--namespace`.
 - A lint message has the severity `error`, `warning` or `info`. Only an `error` gives exit code 1.
 - vib owns only its marked block in the shell file. Every other line of the file belongs to the user.
@@ -266,7 +281,7 @@ Decisions of Alexandre on 2026-12-25:
 
 Decisions of Alexandre on 2026-12-26:
 
-- Every client in `wiring.yaml` needs the key `timeLimit`. The key has no default value. `lint` and the language server report a missing `timeLimit` as an error.
+- Every client in `wiring.yaml` needs the key `timeLimit`. The key has no default value. `lint` and the language server report a missing `timeLimit` as an error. Since the decision of 2026-12-30, the key stands below `adapterPolicy.defaultOperation`.
 - The key `openRequests` limits how many requests a generated server works on at the same time.
 - Every generated program writes a log line when a limit or a time limit drops, refuses or ends something.
 - An open event stream of a generated Rust server needs no thread. The controller returns the generated type `Events<T>`.
@@ -281,3 +296,30 @@ Decisions of Alexandre on 2026-12-28:
 
 - The names `replacesSystemCommand`, `shellProgram`, `readFiles`, `removeOtherManagedFiles`, `editFile`, `owner` and `changes.announce` are accepted for `vib sync` and its generators.
 - The name of a person stands in an own table. A deletion in the table with the names of persons removes nothing else, and the program still works afterwards.
+
+Decisions of Alexandre on 2026-12-29:
+
+- A controller calls several operations at the same time with `callInParallel`. The key `maxConcurrentCalls` is required and limits the number of calls at the same time.
+- The key `adapterPolicy` holds the rules for calls to another server. A client without the key `retries` calls the other server once.
+- A generated program refuses a database file that lacks a table of the program. A flag allows the program to create the new tables once.
+- The image of the pipeline contains bubblewrap. Test jobs may use bubblewrap with `allowUserNamespaces`.
+
+Decisions of Alexandre on 2026-12-30:
+
+- All work continues in parallel.
+- A broken part stops the whole command, and nothing changes. The error names the mistake and the flag `--force`, which continues with the healthy parts.
+- The main session of Claude chooses the names of keys and commands. Alexandre sees one list of new names before each release.
+- Rule 1. A known standard beats an own form. Error answers follow RFC 9457, log lines are JSON, and a duration may be `1h30m`.
+- Rule 2. Every check is strict by default. An exception must be written down.
+- Rule 3. The author states every limit that a customer can notice. All other numbers are built in, listed in a generated file and changeable.
+- Rule 4. Deleted personal data is really gone, also from old tables and logs.
+- Rule 5. No program contains code for old versions and old data.
+- betterleaks searches for passwords as a library inside of vib, so nobody installs a second program. The comment `betterleaks:allow` marks a harmless text.
+- `vib sync` writes the finished shell code into a file, and the block in the shell file loads this file.
+- `vib setup --local-only` is for a repository that exists only on one computer. A missing address without this flag is an error.
+- `vib get all --all-namespaces` lists the resources of all repositories. `vib restore COMMIT PATH` brings back an old state as a new commit. `vib apply -f FILE` saves one resource and installs its files.
+- The names `gitReadBranch`, `gitReadSkippedFiles`, `failAfter`, `directory`, `shortFlag`, `format: file`, `shownWith`, `readReadableFiles`, `changes.force` and `changes.leave_files_of` are accepted for the generators.
+- A circuit breaker stops all calls to a broken server for a while. The breaker opens after a number of failures in a row, after a percentage of failures, or after the first of both.
+- A generated file lists the final numbers of each operation, so a review shows each changed number.
+- The names `forge-factory security-scan`, `securityScan.ignore`, `publicKeys`, `imageSigningKeySecret` and `registrySigningKeySecret` are accepted.
+- `forge-ci apply --stage NAME` runs one stage alone. `forge-ci release --abandon` is accepted too. The key `dependency-lock` goes away, because forge-ci always saves lock files.

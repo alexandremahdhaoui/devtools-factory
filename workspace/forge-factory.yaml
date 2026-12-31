@@ -26,6 +26,11 @@ repos:
     languages:
       - rust
 
+  - name: rust-betterleaks
+    url: git@github.com:alexandremahdhaoui/rust-betterleaks.git
+    languages:
+      - rust
+
   - name: forge-ls
     url: git@github.com:alexandremahdhaoui/forge-ls.git
 
@@ -51,22 +56,23 @@ dependencies:
     serde_json: "1.0.157"
     sha2: "0.11.3"
     thiserror: "2.0.24"
+    tokio: "1.55.1"
 
 toolchain:
   binaries:
     - name: forge
       module: github.com/alexandremahdhaoui/forge/cmd/forge
-      version: v0.72.0
+      version: v0.74.0
     - name: forge-factory
       module: github.com/alexandremahdhaoui/forge-factory/cmd/forge-factory
-      version: v0.72.0
+      version: v0.74.0
     - name: forge-ci
       module: github.com/alexandremahdhaoui/forge-ci/cmd/forge-ci
-      version: v0.72.0
+      version: v0.74.0
 
   image:
     ref: ghcr.io/alexandremahdhaoui/forge
-    version: v0.72.0
+    version: v0.74.0
 
   runtimes:
     go:
